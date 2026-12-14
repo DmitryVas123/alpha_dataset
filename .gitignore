@@ -1,0 +1,49 @@
+# --- Downloaded datasets & raw tracks (NEVER commit) ---
+# Other people's tracks stay out of every repository and published report
+# except as aggregate numbers (gpx_model ADR-045 / Project_Backlog.md).
+data/raw/*
+!data/raw/.gitkeep
+data/cache/*
+!data/cache/.gitkeep
+
+# Every GPX and FIT file is excluded except synthetic test fixtures.
+*.gpx
+*.fit
+*.fit.gz
+!tests/fixtures/**/*.gpx
+!tests/fixtures/**/*.fit
+
+# Archives and local databases
+*.zip
+*.tar.gz
+*.tgz
+*.7z
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# --- Tool caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- IDE ---
+.idea/
+.vscode/

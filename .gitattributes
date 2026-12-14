@@ -1,0 +1,7 @@
+# Text files are stored and checked out with LF on every platform.
+* text=auto eol=lf
+
+# GPX/FIT fixtures are read as bytes: never convert line endings.
+*.gpx -text
+*.fit binary
+*.png binary

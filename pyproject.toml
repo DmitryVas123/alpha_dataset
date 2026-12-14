@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "alpha-dataset"
+version = "0.1.0"
+description = "Public hike dataset benchmarks and method evaluations for ALPHA (alpha.library)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Pinned to ALPHA 0.5.x (Phase 19, ADR-045). Install from the sibling
+    # gpx_model repository: `pip install -e ../gpx_model`.
+    "alpha-gpx>=0.5.0,<0.6.0",
+    "numpy>=2.0",
+]
+
+[project.scripts]
+alpha-dataset = "alpha_dataset.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+# Independent FIT reader check ONLY (ADR-041 keeps garmin-fit-sdk out of ALPHA).
+# Not an open-source licence (Garmin FIT SDK agreement); opt-in and isolated.
+fit-check = [
+    "garmin-fit-sdk>=21.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/alpha_dataset"]
+
+# --- pytest ---
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+# --- ruff ---
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "B",       # bugbear
+    "UP",      # pyupgrade
+    "N",       # naming
+    "SIM",     # simplify
+    "RUF",     # ruff-specific
+]
+
+# --- mypy ---
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+strict = true
