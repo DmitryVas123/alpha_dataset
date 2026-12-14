@@ -3,7 +3,7 @@
 Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
 "A benchmark summary in ALPHA's docs") and `gpx_model/docs/adr/045-alpha-as-a-library.md`.
 
-## Phase 0 --- Foundation (current)
+## Phase 0 --- Foundation (complete)
 
 - Repository layout, strict `.gitignore`, `pyproject.toml` pinned to `alpha-gpx>=0.5.0,<0.6.0`.
 - Single import boundary (`alpha_dataset.alpha_api` -> `alpha.library`) enforced by
@@ -14,27 +14,32 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
   published method reference times without retaining coordinates.
 - Synthetic end-to-end tests passing under `pytest`, `ruff`, and `mypy --strict`.
 
-## Phase 1 --- Licence, rights, and timestamp verification
+## Phase 1 --- Licence, rights, and timestamp verification (complete)
 
 - Verify each candidate collection in [DATASETS.md](DATASETS.md) **before downloading**:
-  - **HikeAlong log:** confirm CC BY 4.0 licence text, required attribution string,
-    and per-point timestamps.
-  - **hikr.org collection on Kaggle:** check provenance and rights (listed as CC0 on
-    Kaggle, but sourced from hikr.org --- confirm whether redistribution/use is
-    legally clear before downloading; reject if rights are unclear).
+  - **HikeAlong log (`hikealong`):** `approved` (2026-12-14) --- CC BY 4.0 verified
+    on `https://hikealongtours.com/data/`, attribution recorded, watch-recorded
+    GPX 1.1 per-point timestamps and elevation confirmed.
+  - **hikr.org collection on Kaggle (`hikr_kaggle`):** `rejected` (2026-12-14) ---
+    `hikr.org/disclaimer.php` reserves all rights and retains copyright with
+    individual users, contradicting the third-party CC0 listing on Kaggle.
 - Record decisions, dates, and exact attribution text in [DATASETS.md](DATASETS.md)
   and `manifest.py`.
 
-## Phase 2 --- Ingestion, screening, and data-quality report
+## Phase 2 --- Ingestion, screening, and data-quality report (complete)
 
-- Screen approved local collections in `data/raw/<dataset_id>/` into a local-only
-  summary cache (`data/cache/`).
-- Report aggregate screening counts: total files, read errors by `ReadErrorCode`,
-  tracks missing timestamps/elevation, `sample_from_summary` rejections by reason,
-  quality warning frequencies, and eligible sample counts.
-- Verify memory and runtime performance on thousands of files (no database).
+- Added licence-gated ingestion (`ingest.py`, `alpha-dataset fetch`), local-only
+  JSON summary caching (`cache.py` -> `data/cache/<dataset_id>.json`), and
+  aggregate-only data-quality reporting (`quality_report.py`, `--report-out`).
+- Screened approved `hikealong` collection (131 GPX files, 0 read errors,
+  131/131 eligible samples, 0 missing timestamps/elevation; warnings:
+  `KIND_INFERRED` 100%, `GPS_JUMP_DETECTED` 86.3%, `RECORDING_GAP` 31.3%,
+  `ELEVATION_SPIKE_DETECTED` 19.1%) into `data/cache/hikealong.json` and
+  [reports/hikealong_quality.md](reports/hikealong_quality.md).
+- Verified memory and runtime scaling on 2,000 streamed synthetic GPX files
+  (no database): 33.79 s (59.2 files/s), 3.66 MiB peak memory, 978 KiB JSON cache.
 
-## Phase 3 --- Duration method benchmark across hikers
+## Phase 3 --- Duration method benchmark across hikers (next)
 
 - Compare all four published methods (`din33466`, `naismith_langmuir`, `tobler`,
   `swiss`) via `alpha.library.method_inputs`, `method_reference_times`, and

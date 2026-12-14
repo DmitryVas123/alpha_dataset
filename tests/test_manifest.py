@@ -10,13 +10,24 @@ from alpha_dataset.manifest import (
 )
 
 
-def test_all_initial_candidates_are_blocked_until_verified() -> None:
-    assert "hikealong" in CANDIDATE_DATASETS
-    assert "hikr_kaggle" in CANDIDATE_DATASETS
-    for dataset_id, entry in CANDIDATE_DATASETS.items():
-        assert not entry.is_ready
-        with pytest.raises(ValueError, match="not approved"):
-            require_approved(dataset_id)
+def test_hikealong_is_approved_and_ready() -> None:
+    entry = require_approved("hikealong")
+    assert entry.status is LicenceStatus.APPROVED
+    assert entry.timestamps_verified is True
+    assert entry.licence_verified_date == "2026-12-14"
+    assert entry.source_url == "https://hikealongtours.com/data/"
+    assert entry.attribution_text is not None
+    assert "CC BY 4.0" in entry.attribution_text
+    assert entry.is_ready
+
+
+def test_hikr_kaggle_is_rejected_and_blocked() -> None:
+    entry = CANDIDATE_DATASETS["hikr_kaggle"]
+    assert entry.status is LicenceStatus.REJECTED
+    assert entry.licence_verified_date == "2026-12-14"
+    assert not entry.is_ready
+    with pytest.raises(ValueError, match="not approved"):
+        require_approved("hikr_kaggle")
 
 
 def test_unknown_dataset_raises() -> None:
