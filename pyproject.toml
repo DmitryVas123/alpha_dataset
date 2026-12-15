@@ -9,9 +9,9 @@ description = "Public hike dataset benchmarks and method evaluations for ALPHA (
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    # Pinned to ALPHA 0.5.x (Phase 19, ADR-045). Install from the sibling
-    # gpx_model repository: `pip install -e ../gpx_model`.
-    "alpha-gpx>=0.5.0,<0.6.0",
+    # Pinned to ALPHA v0.5.0 (Phase 19, ADR-045) via git tag so this repo
+    # installs standalone on any machine without a sibling checkout.
+    "alpha-gpx @ git+https://github.com/DmitryVas123/gpx_model.git@v0.5.0",
     "numpy>=2.0",
 ]
 
@@ -29,6 +29,9 @@ dev = [
 fit-check = [
     "garmin-fit-sdk>=21.0",
 ]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/alpha_dataset"]

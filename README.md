@@ -34,17 +34,17 @@ personal-fit sample-size gates (ADR-016, ADR-017), and repeat-route detection
 
 ## Quick start
 
-Requires Python 3.12+ and the sibling `gpx_model` repository (`alpha-gpx 0.5.0`).
+Requires Python 3.12+ (pins `alpha-gpx` to `v0.5.0` from GitHub automatically).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ../gpx_model
 pip install -e ".[dev]"
 
 # Verify setup and architecture rules
 pytest
-ruff check
+ruff check .
+ruff format --check .
 mypy
 
 # Check registered datasets and ALPHA library version
