@@ -1,0 +1,742 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-15T09:13:40Z",
+  "alpha_version": "0.5.0",
+  "algorithm_version": "0.3.0",
+  "dataset_id": "hikealong",
+  "dataset_name": "HikeAlong log",
+  "licence": "CC BY 4.0",
+  "source_url": "https://hikealongtours.com/data/",
+  "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
+  "screened_at_utc": "2026-12-15T08:12:56Z",
+  "quality": {
+    "dataset_id": "hikealong",
+    "dataset_name": "HikeAlong log",
+    "licence": "CC BY 4.0",
+    "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
+    "source_url": "https://hikealongtours.com/data/",
+    "generated_at_utc": "2026-12-15T08:12:56Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "files_seen": 131,
+    "tracks_seen": 131,
+    "tracks_missing_timestamps": 0,
+    "tracks_missing_elevation": 0,
+    "eligible_count": 131,
+    "elapsed_seconds": 90.2529,
+    "read_errors": {},
+    "rejection_reasons": {},
+    "warning_counts": {
+      "ELEVATION_SPIKE_DETECTED": 25,
+      "GPS_JUMP_DETECTED": 113,
+      "KIND_INFERRED": 131,
+      "RECORDING_GAP": 41
+    },
+    "distance_m": {
+      "count": 131,
+      "min_value": 2036.8482644305122,
+      "p05": 5556.8798387925235,
+      "p25": 9796.131372362948,
+      "median": 11371.967110452959,
+      "p75": 12975.662282882338,
+      "p95": 14602.70480960863,
+      "max_value": 15165.903008668685
+    },
+    "ascent_m": {
+      "count": 131,
+      "min_value": 36.124000000000024,
+      "p05": 77.14200000000005,
+      "p25": 160.16099999999994,
+      "median": 244.17902000000004,
+      "p75": 369.28350000000006,
+      "p95": 7027.9395349999995,
+      "max_value": 8936.373720000005
+    },
+    "descent_m": {
+      "count": 131,
+      "min_value": 46.48054000000002,
+      "p05": 90.24099999999997,
+      "p25": 165.65199999999993,
+      "median": 271.20799999999997,
+      "p75": 376.499,
+      "p95": 7032.502229999998,
+      "max_value": 8948.39023999999
+    },
+    "moving_time_s": {
+      "count": 131,
+      "min_value": 2250.0,
+      "p05": 4043.5,
+      "p25": 7794.0,
+      "median": 9145.0,
+      "p75": 10495.0,
+      "p95": 11767.0,
+      "max_value": 12525.0
+    }
+  },
+  "methods_all": {
+    "dataset_id": "hikealong",
+    "dataset_name": "HikeAlong log",
+    "licence": "CC BY 4.0",
+    "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
+    "source_url": "https://hikealongtours.com/data/",
+    "generated_at_utc": "2026-12-15T09:13:40Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "subset_label": "all eligible",
+    "n_activities": 131,
+    "n_groups": 29,
+    "route_grouped": true,
+    "fit_status": "fitted",
+    "min_groups": 5,
+    "lowest_methods": [
+      "naismith_langmuir",
+      "swiss"
+    ],
+    "methods": [
+      {
+        "method": "din33466",
+        "label": "DIN 33466 standard",
+        "as_published": {
+          "count": 131,
+          "p05": 0.24128367344196233,
+          "p25": 0.3439854990423037,
+          "median": 0.4178847475115548,
+          "p75": 0.517722504856354,
+          "p95": 14.771802140777304,
+          "median_abs_error": 0.4178847475115548
+        },
+        "fitted_multiplier": 1.628486103024376,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.1526602779127456,
+        "validated_max_abs_error": 11.838026864208805
+      },
+      {
+        "method": "naismith_langmuir",
+        "label": "Naismith-Langmuir",
+        "as_published": {
+          "count": 131,
+          "p05": -0.048372613603389514,
+          "p25": 0.017825198439098577,
+          "median": 0.06310924551265629,
+          "p75": 0.14869161376577356,
+          "p95": 6.221351229231997,
+          "median_abs_error": 0.06952952050835992
+        },
+        "fitted_multiplier": 1.1914453770140745,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.1284005001999502,
+        "validated_max_abs_error": 6.693297675016319
+      },
+      {
+        "method": "tobler",
+        "label": "Tobler",
+        "as_published": {
+          "count": 131,
+          "p05": -0.1183133303983151,
+          "p25": -0.061007288104440505,
+          "median": -0.014443226747553606,
+          "p75": 0.05619802051583156,
+          "p95": 5498998657.991146,
+          "median_abs_error": 0.060048057512514186
+        },
+        "fitted_multiplier": 4.052992992631696,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.7564422966158562,
+        "validated_max_abs_error": 2.9604392442266892e+16
+      },
+      {
+        "method": "swiss",
+        "label": "Swiss hiking trails rule of thumb",
+        "as_published": {
+          "count": 131,
+          "p05": 0.2956103678326877,
+          "p25": 0.4342609706134186,
+          "median": 0.5274547601182928,
+          "p75": 0.6437987948818491,
+          "p95": 10.831603036463907,
+          "median_abs_error": 0.5274547601182928
+        },
+        "fitted_multiplier": 1.691910497539098,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.12794037038183992,
+        "validated_max_abs_error": 7.976726601227341
+      }
+    ],
+    "stratified": [
+      {
+        "dimension": "Distance",
+        "bucket": "< 8 km",
+        "count": 10,
+        "median_errors": {
+          "din33466": 0.40492565673932135,
+          "naismith_langmuir": 0.08955782925420419,
+          "tobler": 0.007794075300061598,
+          "swiss": 0.4939654070258973
+        },
+        "median_abs_errors": {
+          "din33466": 0.40492565673932135,
+          "naismith_langmuir": 0.11816707298566353,
+          "tobler": 0.1003447145198601,
+          "swiss": 0.4939654070258973
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": "8 -- 12 km",
+        "count": 65,
+        "median_errors": {
+          "din33466": 0.37444863969426945,
+          "naismith_langmuir": 0.04406077840912337,
+          "tobler": -0.041002055165633045,
+          "swiss": 0.46955399984298096
+        },
+        "median_abs_errors": {
+          "din33466": 0.37444863969426945,
+          "naismith_langmuir": 0.04823453412850631,
+          "tobler": 0.07437695784260034,
+          "swiss": 0.46955399984298096
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": ">= 12 km",
+        "count": 56,
+        "median_errors": {
+          "din33466": 0.4528805066273345,
+          "naismith_langmuir": 0.08325005971407928,
+          "tobler": 0.009390353366914517,
+          "swiss": 0.5702990696877902
+        },
+        "median_abs_errors": {
+          "din33466": 0.4528805066273345,
+          "naismith_langmuir": 0.08325005971407928,
+          "tobler": 0.03955763163433057,
+          "swiss": 0.5702990696877902
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "< 150 m",
+        "count": 25,
+        "median_errors": {
+          "din33466": 0.3134524909384617,
+          "naismith_langmuir": 0.003894758172594104,
+          "tobler": -0.075729468790667,
+          "swiss": 0.3733234172225455
+        },
+        "median_abs_errors": {
+          "din33466": 0.3134524909384617,
+          "naismith_langmuir": 0.06428275238192627,
+          "tobler": 0.09700661427019452,
+          "swiss": 0.3733234172225455
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "150 -- 400 m",
+        "count": 82,
+        "median_errors": {
+          "din33466": 0.39826887763890595,
+          "naismith_langmuir": 0.05034539754895373,
+          "tobler": -0.025970335958746538,
+          "swiss": 0.5199144417635854
+        },
+        "median_abs_errors": {
+          "din33466": 0.39826887763890595,
+          "naismith_langmuir": 0.05233441514517889,
+          "tobler": 0.04116131878133128,
+          "swiss": 0.5199144417635854
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": ">= 400 m",
+        "count": 24,
+        "median_errors": {
+          "din33466": 12.336320412132192,
+          "naismith_langmuir": 5.141215738940232,
+          "tobler": 81950160.11426409,
+          "swiss": 9.069680220373183
+        },
+        "median_abs_errors": {
+          "din33466": 12.336320412132192,
+          "naismith_langmuir": 5.141215738940232,
+          "tobler": 81950160.11426409,
+          "swiss": 9.069680220373183
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "< 2%",
+        "count": 59,
+        "median_errors": {
+          "din33466": 0.35808176196507757,
+          "naismith_langmuir": 0.03861972460682206,
+          "tobler": -0.04440476133816451,
+          "swiss": 0.4337597429531419
+        },
+        "median_abs_errors": {
+          "din33466": 0.35808176196507757,
+          "naismith_langmuir": 0.04851884133014739,
+          "tobler": 0.061966518696366824,
+          "swiss": 0.4337597429531419
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "2 -- 5%",
+        "count": 52,
+        "median_errors": {
+          "din33466": 0.4378054760919935,
+          "naismith_langmuir": 0.06315967403427392,
+          "tobler": -0.01327772985195419,
+          "swiss": 0.5598785736689867
+        },
+        "median_abs_errors": {
+          "din33466": 0.4378054760919935,
+          "naismith_langmuir": 0.06437479130167179,
+          "tobler": 0.03955763163433057,
+          "swiss": 0.5598785736689867
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": ">= 5%",
+        "count": 20,
+        "median_errors": {
+          "din33466": 13.97454267559727,
+          "naismith_langmuir": 5.847745386295864,
+          "tobler": 359011166.75159943,
+          "swiss": 10.21342309213357
+        },
+        "median_abs_errors": {
+          "din33466": 13.97454267559727,
+          "naismith_langmuir": 5.847745386295864,
+          "tobler": 359011166.75159943,
+          "swiss": 10.21342309213357
+        }
+      }
+    ]
+  },
+  "methods_clean": {
+    "dataset_id": "hikealong",
+    "dataset_name": "HikeAlong log",
+    "licence": "CC BY 4.0",
+    "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
+    "source_url": "https://hikealongtours.com/data/",
+    "generated_at_utc": "2026-12-15T09:13:40Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "subset_label": "clean (excluding ELEVATION_SPIKE_DETECTED)",
+    "n_activities": 106,
+    "n_groups": 29,
+    "route_grouped": true,
+    "fit_status": "fitted",
+    "min_groups": 5,
+    "lowest_methods": [
+      "din33466",
+      "naismith_langmuir",
+      "tobler",
+      "swiss"
+    ],
+    "methods": [
+      {
+        "method": "din33466",
+        "label": "DIN 33466 standard",
+        "as_published": {
+          "count": 106,
+          "p05": 0.22905598125761756,
+          "p25": 0.33306231990727925,
+          "median": 0.3898406127109574,
+          "p75": 0.45324008255162307,
+          "p95": 0.6008654177449457,
+          "median_abs_error": 0.3898406127109574
+        },
+        "fitted_multiplier": 1.3934907750082928,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.044206623781529175,
+        "validated_max_abs_error": 1.7150789999386156
+      },
+      {
+        "method": "naismith_langmuir",
+        "label": "Naismith-Langmuir",
+        "as_published": {
+          "count": 106,
+          "p05": -0.06164296828144075,
+          "p25": 0.004719321677390476,
+          "median": 0.04648899233609671,
+          "p75": 0.09753504048821743,
+          "p95": 0.2003868604965418,
+          "median_abs_error": 0.05421765704383419
+        },
+        "fitted_multiplier": 1.0532277697259933,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.04675084377729288,
+        "validated_max_abs_error": 1.7616141567060657
+      },
+      {
+        "method": "tobler",
+        "label": "Tobler",
+        "as_published": {
+          "count": 106,
+          "p05": -0.119801109644053,
+          "p25": -0.07063827076486784,
+          "median": -0.03287070956352095,
+          "p75": 0.018479109987551867,
+          "p95": 0.10352910100929019,
+          "median_abs_error": 0.0474098304843692
+        },
+        "fitted_multiplier": 0.9758071617554489,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.04564946817098092,
+        "validated_max_abs_error": 1.7843011609775883
+      },
+      {
+        "method": "swiss",
+        "label": "Swiss hiking trails rule of thumb",
+        "as_published": {
+          "count": 106,
+          "p05": 0.2891950154023257,
+          "p25": 0.41342055324863486,
+          "median": 0.48833769965385754,
+          "p75": 0.5663506162391074,
+          "p95": 0.7290500696801753,
+          "median_abs_error": 0.48833769965385754
+        },
+        "fitted_multiplier": 1.4804173547513038,
+        "validated_folds": 29,
+        "validated_median_abs_error": 0.04970005768362562,
+        "validated_max_abs_error": 1.6714388813523122
+      }
+    ],
+    "stratified": [
+      {
+        "dimension": "Distance",
+        "bucket": "< 8 km",
+        "count": 9,
+        "median_errors": {
+          "din33466": 0.3706233944410473,
+          "naismith_langmuir": 0.0649004877981556,
+          "tobler": -0.014522829944183746,
+          "swiss": 0.482423186693272
+        },
+        "median_abs_errors": {
+          "din33466": 0.3706233944410473,
+          "naismith_langmuir": 0.11421517071025278,
+          "tobler": 0.09700661427019452,
+          "swiss": 0.482423186693272
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": "8 -- 12 km",
+        "count": 53,
+        "median_errors": {
+          "din33466": 0.35424779864767775,
+          "naismith_langmuir": 0.029173761146680688,
+          "tobler": -0.0583496921228136,
+          "swiss": 0.43957692871596254
+        },
+        "median_abs_errors": {
+          "din33466": 0.35424779864767775,
+          "naismith_langmuir": 0.04175309055723897,
+          "tobler": 0.06274945223960693,
+          "swiss": 0.43957692871596254
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": ">= 12 km",
+        "count": 44,
+        "median_errors": {
+          "din33466": 0.4252247891814481,
+          "naismith_langmuir": 0.06437479130167179,
+          "tobler": -0.00892257435812055,
+          "swiss": 0.5473112494882387
+        },
+        "median_abs_errors": {
+          "din33466": 0.4252247891814481,
+          "naismith_langmuir": 0.06577993669830773,
+          "tobler": 0.03003838378322371,
+          "swiss": 0.5473112494882387
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "< 150 m",
+        "count": 25,
+        "median_errors": {
+          "din33466": 0.3134524909384617,
+          "naismith_langmuir": 0.003894758172594104,
+          "tobler": -0.075729468790667,
+          "swiss": 0.3733234172225455
+        },
+        "median_abs_errors": {
+          "din33466": 0.3134524909384617,
+          "naismith_langmuir": 0.06428275238192627,
+          "tobler": 0.09700661427019452,
+          "swiss": 0.3733234172225455
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "150 -- 400 m",
+        "count": 80,
+        "median_errors": {
+          "din33466": 0.39568384126788203,
+          "naismith_langmuir": 0.048878202891842304,
+          "tobler": -0.027241875657027792,
+          "swiss": 0.5104888067944858
+        },
+        "median_abs_errors": {
+          "din33466": 0.39568384126788203,
+          "naismith_langmuir": 0.05034539754895373,
+          "tobler": 0.04116131878133128,
+          "swiss": 0.5104888067944858
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": ">= 400 m",
+        "count": 1,
+        "median_errors": {
+          "din33466": 0.663472158732983,
+          "naismith_langmuir": 0.22699271881383698,
+          "tobler": 0.1467804440301419,
+          "swiss": 0.8257839670791962
+        },
+        "median_abs_errors": {
+          "din33466": 0.663472158732983,
+          "naismith_langmuir": 0.22699271881383698,
+          "tobler": 0.1467804440301419,
+          "swiss": 0.8257839670791962
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "< 2%",
+        "count": 59,
+        "median_errors": {
+          "din33466": 0.35808176196507757,
+          "naismith_langmuir": 0.03861972460682206,
+          "tobler": -0.04440476133816451,
+          "swiss": 0.4337597429531419
+        },
+        "median_abs_errors": {
+          "din33466": 0.35808176196507757,
+          "naismith_langmuir": 0.04851884133014739,
+          "tobler": 0.061966518696366824,
+          "swiss": 0.4337597429531419
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "2 -- 5%",
+        "count": 47,
+        "median_errors": {
+          "din33466": 0.42478046910663214,
+          "naismith_langmuir": 0.060266404940275686,
+          "tobler": -0.02019829820715835,
+          "swiss": 0.5504451013848308
+        },
+        "median_abs_errors": {
+          "din33466": 0.42478046910663214,
+          "naismith_langmuir": 0.06289301280089532,
+          "tobler": 0.03939431007087513,
+          "swiss": 0.5504451013848308
+        }
+      }
+    ]
+  },
+  "learning_curves": {
+    "dataset_id": "hikealong",
+    "dataset_name": "HikeAlong log",
+    "licence": "CC BY 4.0",
+    "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
+    "source_url": "https://hikealongtours.com/data/",
+    "generated_at_utc": "2026-12-15T09:13:40Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "subset_label": "clean (excluding ELEVATION_SPIKE_DETECTED)",
+    "n_trials": 50,
+    "seed": 42,
+    "repeats": {
+      "n_activities": 106,
+      "n_groups": 29,
+      "singleton_groups": 12,
+      "multi_repeat_groups": 17,
+      "max_group_size": 18,
+      "median_repeat_group_size": 5.0
+    },
+    "grouping_comparison": [
+      {
+        "model": "fit_speed_multiplier",
+        "grouped_status": "fitted",
+        "grouped_folds": 29,
+        "grouped_medae": 0.044206623781529175,
+        "grouped_maxae": 1.7150789999386156,
+        "ungrouped_status": "fitted",
+        "ungrouped_folds": 106,
+        "ungrouped_medae": 0.04442052602343016,
+        "ungrouped_maxae": 1.7085832424878031
+      },
+      {
+        "model": "fit_split_speeds",
+        "grouped_status": "fitted",
+        "grouped_folds": 29,
+        "grouped_medae": 0.047786954939876614,
+        "grouped_maxae": 1.7631866983068325,
+        "ungrouped_status": "fitted",
+        "ungrouped_folds": 106,
+        "ungrouped_medae": 0.043685794206256456,
+        "ungrouped_maxae": 1.8203640058045378
+      }
+    ],
+    "multiplier_curve": [
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 3,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.051393136318519494,
+        "oos_medae_p25": 0.04884970561742685,
+        "oos_medae_p75": 0.06556399772226278,
+        "oos_medae_p90": 0.07838395188872409
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 5,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.05033319405452613,
+        "oos_medae_p25": 0.04619346708681338,
+        "oos_medae_p75": 0.05892949083256413,
+        "oos_medae_p90": 0.07344048005818346
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 8,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.04997230782466816,
+        "oos_medae_p25": 0.04638035437757382,
+        "oos_medae_p75": 0.05686729478178433,
+        "oos_medae_p90": 0.07178279781478877
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 12,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.0472681040219394,
+        "oos_medae_p25": 0.043779188232626,
+        "oos_medae_p75": 0.05285869964817491,
+        "oos_medae_p90": 0.06254464491782502
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 16,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.047935029702096926,
+        "oos_medae_p25": 0.04499758515753942,
+        "oos_medae_p75": 0.05152672315917578,
+        "oos_medae_p90": 0.060329204357720594
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 20,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.04701927140430415,
+        "oos_medae_p25": 0.0384277421905285,
+        "oos_medae_p75": 0.05326811690038327,
+        "oos_medae_p90": 0.05917948644610767
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 24,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.041349851687070255,
+        "oos_medae_p25": 0.03711021250718474,
+        "oos_medae_p75": 0.0485243554688083,
+        "oos_medae_p90": 0.06312258748687924
+      }
+    ],
+    "split_curve": [
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 3,
+        "n_trials": 50,
+        "fitted_trials": 25,
+        "oos_medae_median": 0.053714479832549844,
+        "oos_medae_p25": 0.047598546801353225,
+        "oos_medae_p75": 0.0967443459892674,
+        "oos_medae_p90": 0.11407309258386647
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 5,
+        "n_trials": 50,
+        "fitted_trials": 30,
+        "oos_medae_median": 0.0521594324408286,
+        "oos_medae_p25": 0.04271291582636448,
+        "oos_medae_p75": 0.0650119258020346,
+        "oos_medae_p90": 0.074453324379226
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 8,
+        "n_trials": 50,
+        "fitted_trials": 42,
+        "oos_medae_median": 0.049335061209552056,
+        "oos_medae_p25": 0.04356351788999127,
+        "oos_medae_p75": 0.0586493558813274,
+        "oos_medae_p90": 0.08221595482633992
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 12,
+        "n_trials": 50,
+        "fitted_trials": 41,
+        "oos_medae_median": 0.0463106191638053,
+        "oos_medae_p25": 0.044154083206321026,
+        "oos_medae_p75": 0.052341220194573546,
+        "oos_medae_p90": 0.06380260409720429
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 16,
+        "n_trials": 50,
+        "fitted_trials": 44,
+        "oos_medae_median": 0.04496174793174429,
+        "oos_medae_p25": 0.040518745248256965,
+        "oos_medae_p75": 0.0541464808202724,
+        "oos_medae_p90": 0.06208606069876227
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 20,
+        "n_trials": 50,
+        "fitted_trials": 47,
+        "oos_medae_median": 0.04744148262511605,
+        "oos_medae_p25": 0.0404888206590997,
+        "oos_medae_p75": 0.05298715848083049,
+        "oos_medae_p90": 0.06411522642596816
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 24,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.04275075844317605,
+        "oos_medae_p25": 0.037877683259285644,
+        "oos_medae_p75": 0.05317664108104646,
+        "oos_medae_p90": 0.06491066028738604
+      }
+    ],
+    "moving_speed_sensitivity": [],
+    "overlap_sensitivity": []
+  }
+}

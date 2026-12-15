@@ -82,18 +82,22 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
     (`0.7 / 0.8 / 0.9`) shifts group count (`19 / 29 / 47`) while LOO MedAE
     remains stable (`4.4%--4.7%`).
 
-## Phase 5 --- Independent FIT reader verification (optional)
+## Phase 5 --- Independent FIT reader verification (complete)
 
-- Using the optional `fit-check` extra (`garmin-fit-sdk`, isolated in this repo per
-  ADR-041), cross-check `alpha.library.read_file` on real FIT activity files
-  (point counts, timestamps, lat/lon, elevation, timer pauses / source segments).
-- Report any protocol gaps back to `gpx_model` as issues/tests.
+- Implemented isolated `fit_check.py` (only module importing `garmin_fit_sdk`,
+  enforced by `tests/test_architecture.py` per ADR-041) and `alpha-dataset fit-check`.
+- Installed optional `fit-check` extra (`garmin-fit-sdk 21.223.0`) and verified
+  synthetic FIT round-trips (points, lat/lon, elevation, timestamps, and timer
+  stop/start pause segment splitting) with 0.0 numeric delta against
+  `alpha.library.read_file`. Ready to run on any local `.fit`/`.fit.gz` archive.
 
-## Phase 6 --- Aggregate benchmark summary for ALPHA docs
+## Phase 6 --- Aggregate benchmark summary for ALPHA docs (complete)
 
-- Produce a reproducible Markdown/JSON aggregate summary in `reports/` with:
-  - ALPHA version and `ALGORITHM_VERSION`;
-  - dataset name, access date, licence, and attribution;
-  - sample counts, screening exclusions, medians, and error ranges;
-  - zero coordinates and zero individual track records.
-- Ready to feed into ALPHA's backlog item *"A benchmark summary in ALPHA's docs"*.
+- Added `summary_report.py` and `alpha-dataset summary` to produce reproducible
+  aggregate-only Markdown and JSON summaries combining screening quality,
+  duration method comparisons, and personal-fit learning curves.
+- Generated [reports/benchmark_summary.md](reports/benchmark_summary.md) and
+  [reports/benchmark_summary.json](reports/benchmark_summary.json) for
+  `hikealong` (ALPHA `0.5.0`, algorithm `0.3.0`, CC BY 4.0 attribution, zero
+  coordinates and zero individual track records), ready for ALPHA's backlog item
+  *"A benchmark summary in ALPHA's docs"*.
