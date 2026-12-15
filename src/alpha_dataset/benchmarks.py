@@ -8,6 +8,7 @@ Compares ``din33466``, ``naismith_langmuir``, ``tobler``, and ``swiss`` using
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 import numpy as np
 
@@ -16,6 +17,9 @@ from alpha_dataset.manifest import DatasetEntry
 from alpha_dataset.screening import ScreenedTrack
 
 ELEVATION_SPIKE_WARNING = "ELEVATION_SPIKE_DETECTED"
+DEFAULT_BOOTSTRAP_RESAMPLES = 1000
+DEFAULT_BOOTSTRAP_CONFIDENCE = 0.95
+DEFAULT_BOOTSTRAP_SEED = 42
 
 # Reference numbers from gpx_model/docs/adr/046-more-duration-methods.md (2026-12-12).
 ADR046_REFERENCE_ROWS: tuple[tuple[str, int, str, str], ...] = (
@@ -27,6 +31,16 @@ ADR046_REFERENCE_ROWS: tuple[tuple[str, int, str, str], ...] = (
         "10% / 12% / 10% / 10%",
     ),
 )
+
+
+@dataclass(frozen=True)
+class BootstrapCI:
+    """Route-group cluster-bootstrap confidence interval for a scalar statistic."""
+
+    low: float
+    high: float
+    n_resamples: int
+    confidence: float = DEFAULT_BOOTSTRAP_CONFIDENCE
 
 
 @dataclass(frozen=True)
@@ -53,6 +67,9 @@ class MethodBenchmarkRow:
     validated_folds: int | None
     validated_median_abs_error: float | None
     validated_max_abs_error: float | None
+    published_median_ci: BootstrapCI | None = None
+    published_medae_ci: BootstrapCI | None = None
+    multiplier_ci: BootstrapCI | None = None
 
 
 @dataclass(frozen=True)
@@ -87,6 +104,44 @@ class MethodBenchmarkReport:
     lowest_methods: tuple[str, ...]
     methods: tuple[MethodBenchmarkRow, ...]
     stratified: tuple[StratumRow, ...]
+
+
+def route_group_bootstrap_ci(
+    grouped_values: Sequence[Sequence[float]],
+    stat_fn: Callable[[np.ndarray[Any, np.dtype[np.float64]]], float],
+    *,
+    n_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    confidence: float = DEFAULT_BOOTSTRAP_CONFIDENCE,
+    seed: int = DEFAULT_BOOTSTRAP_SEED,
+) -> BootstrapCI | None:
+    """Compute a percentile cluster-bootstrap CI by resampling route groups.
+
+    Resamples whole route groups with replacement so repeated walks of the same
+    trail stay correlated rather than being treated as independent draws.
+    Returns ``None`` when fewer than two distinct route groups are present.
+    """
+    non_empty = [
+        np.asarray(vals, dtype=np.float64) for vals in grouped_values if len(vals) > 0
+    ]
+    n_groups = len(non_empty)
+    if n_groups < 2 or n_resamples < 1:
+        return None
+
+    rng = np.random.default_rng(seed)
+    stats = np.empty(n_resamples, dtype=np.float64)
+    for i in range(n_resamples):
+        chosen = rng.integers(0, n_groups, size=n_groups)
+        sample = np.concatenate([non_empty[int(idx)] for idx in chosen])
+        stats[i] = stat_fn(sample)
+
+    alpha_tail = 0.5 * (1.0 - confidence)
+    low, high = np.percentile(stats, [100.0 * alpha_tail, 100.0 * (1.0 - alpha_tail)])
+    return BootstrapCI(
+        low=float(low),
+        high=float(high),
+        n_resamples=n_resamples,
+        confidence=confidence,
+    )
 
 
 def _error_distribution(errors: Sequence[float]) -> ErrorDistribution:
@@ -164,6 +219,8 @@ def benchmark_methods(
     subset_label: str = "all eligible",
     route_grouped: bool = False,
     baseline_params: alpha.BaselineParams | None = None,
+    bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    bootstrap_seed: int = DEFAULT_BOOTSTRAP_SEED,
     generated_at_utc: str | None = None,
 ) -> MethodBenchmarkReport:
     """Compare all published ALPHA duration methods on ``tracks``."""
@@ -176,6 +233,11 @@ def benchmark_methods(
     method_samples = [t.method_sample for t in usable if t.method_sample is not None]
     comparison = alpha.compare_methods(method_samples, params=baseline_params)
     by_method = {m.method: m for m in comparison.methods}
+
+    tracks_by_group: dict[int, list[ScreenedTrack]] = {}
+    for t in usable:
+        tracks_by_group.setdefault(t.sample.group, []).append(t)
+    ordered_groups = [tracks_by_group[gid] for gid in sorted(tracks_by_group)]
 
     rows: list[MethodBenchmarkRow] = []
     for method in alpha.SCENARIO_METHODS:
@@ -194,6 +256,30 @@ def benchmark_methods(
                 p95=float("nan"),
                 median_abs_error=float("nan"),
             )
+        )
+        grouped_errors = [
+            [_signed_error(t, method) for t in grp] for grp in ordered_groups
+        ]
+        grouped_ratios = [
+            [1.0 + _signed_error(t, method) for t in grp] for grp in ordered_groups
+        ]
+        pub_med_ci = route_group_bootstrap_ci(
+            grouped_errors,
+            lambda a: float(np.median(a)),
+            n_resamples=bootstrap_resamples,
+            seed=bootstrap_seed,
+        )
+        pub_medae_ci = route_group_bootstrap_ci(
+            grouped_errors,
+            lambda a: float(np.median(np.abs(a))),
+            n_resamples=bootstrap_resamples,
+            seed=bootstrap_seed,
+        )
+        mult_ci = route_group_bootstrap_ci(
+            grouped_ratios,
+            lambda a: float(np.median(a)),
+            n_resamples=bootstrap_resamples,
+            seed=bootstrap_seed,
         )
         validation = m_err.validation if m_err is not None else None
         rows.append(
@@ -215,6 +301,9 @@ def benchmark_methods(
                 validated_max_abs_error=(
                     float(validation.max_abs_error) if validation is not None else None
                 ),
+                published_median_ci=pub_med_ci,
+                published_medae_ci=pub_medae_ci,
+                multiplier_ci=mult_ci,
             )
         )
 
@@ -313,17 +402,28 @@ def format_benchmark_text(report: MethodBenchmarkReport) -> str:
     return "\n".join(lines)
 
 
+def _fmt_signed_ci(ci: BootstrapCI | None) -> str:
+    if ci is None:
+        return "n/a"
+    return f"[{_fmt_signed_pct(ci.low)}, {_fmt_signed_pct(ci.high)}]"
+
+
 def _markdown_method_table(report: MethodBenchmarkReport) -> list[str]:
     lines = [
-        "| Method | As-published median | As-published IQR (P25 -- P75) "
-        "| As-published P05 -- P95 | As-published MedAE | Fitted multiplier "
+        "| Method | As-published median (95% bootstrap CI) | IQR (P25 -- P75) "
+        "| P05 -- P95 | As-published MedAE | Fitted multiplier "
         "| LOO MedAE | LOO MaxAE |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in report.methods:
         d = row.as_published
+        med_cell = (
+            f"{_fmt_signed_pct(d.median)} {_fmt_signed_ci(row.published_median_ci)}"
+            if row.published_median_ci is not None
+            else _fmt_signed_pct(d.median)
+        )
         lines.append(
-            f"| `{row.method}` | {_fmt_signed_pct(d.median)} "
+            f"| `{row.method}` | {med_cell} "
             f"| {_fmt_signed_pct(d.p25)} -- {_fmt_signed_pct(d.p75)} "
             f"| {_fmt_signed_pct(d.p05)} -- {_fmt_signed_pct(d.p95)} "
             f"| {_fmt_abs_pct(d.median_abs_error)} "

@@ -263,7 +263,10 @@ def format_summary_markdown(summary: BenchmarkSummary) -> str:
             "",
             f"### Detailed error ranges ({primary.subset_label})",
             "",
-            "| Method | Published median | IQR (P25 -- P75) | P05 -- P95 "
+            "95% confidence intervals are resampled by route group "
+            "(1,000 cluster-bootstrap draws).",
+            "",
+            "| Method | Published median (95% CI) | IQR (P25 -- P75) | P05 -- P95 "
             "| Fitted mult | LOO MedAE |",
             "|---|---:|---:|---:|---:|---:|",
         ]
@@ -271,8 +274,14 @@ def format_summary_markdown(summary: BenchmarkSummary) -> str:
     for row in primary.methods:
         d = row.as_published
         mult = f"{row.fitted_multiplier:.3f}x" if row.fitted_multiplier else "n/a"
+        ci_str = (
+            f" [{_pct_signed(row.published_median_ci.low)}, "
+            f"{_pct_signed(row.published_median_ci.high)}]"
+            if row.published_median_ci is not None
+            else ""
+        )
         lines.append(
-            f"| `{row.method}` | {_pct_signed(d.median)} "
+            f"| `{row.method}` | {_pct_signed(d.median)}{ci_str} "
             f"| {_pct_signed(d.p25)} -- {_pct_signed(d.p75)} "
             f"| {_pct_signed(d.p05)} -- {_pct_signed(d.p95)} "
             f"| {mult} | {_pct_abs(row.validated_median_abs_error)} |"

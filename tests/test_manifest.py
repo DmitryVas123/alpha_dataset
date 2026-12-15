@@ -48,6 +48,14 @@ def test_osm_hiking_is_rejected_and_blocked() -> None:
         require_approved("osm_hiking")
 
 
+def test_owner_allgau_is_approved_local_heldout() -> None:
+    entry = require_approved("owner_allgau")
+    assert entry.status is LicenceStatus.APPROVED
+    assert entry.timestamps_verified is True
+    assert entry.attribution_required is False
+    assert entry.is_ready
+
+
 def test_unknown_dataset_raises() -> None:
     with pytest.raises(ValueError, match="Unknown dataset"):
         require_approved("nonexistent_collection")

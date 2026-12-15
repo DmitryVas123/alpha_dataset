@@ -12,6 +12,7 @@ from alpha_dataset.benchmarks import (
     exclude_warning,
     format_benchmark_markdown,
     format_benchmark_text,
+    route_group_bootstrap_ci,
 )
 from alpha_dataset.cache import load_screening_cache, save_screening_cache
 from alpha_dataset.cli import main
@@ -108,6 +109,15 @@ def test_benchmark_methods_computes_all_methods_and_strata() -> None:
         assert row.validated_folds == 6
         assert row.validated_median_abs_error is not None
         assert row.validated_max_abs_error is not None
+        assert row.published_median_ci is not None
+        assert (
+            row.published_median_ci.low
+            <= row.as_published.median
+            <= row.published_median_ci.high
+        )
+        assert row.published_medae_ci is not None
+        assert row.multiplier_ci is not None
+        assert row.multiplier_ci.low <= row.multiplier_ci.high
 
     dims = {s.dimension for s in report.stratified}
     assert dims == {"Distance", "Ascent", "Average climb gradient"}
@@ -122,6 +132,20 @@ def test_benchmark_methods_computes_all_methods_and_strata() -> None:
     assert "CC BY 4.0" in md
     assert "Secret Trail" not in md
     assert "47.0000" not in md
+
+
+def test_route_group_bootstrap_ci_determinism_and_small_n() -> None:
+    assert route_group_bootstrap_ci([[0.1, 0.2]], lambda a: float(a.mean())) is None
+    groups = [[0.1, 0.12], [0.2], [0.3, 0.35], [0.4]]
+    ci1 = route_group_bootstrap_ci(
+        groups, lambda a: float(a.mean()), n_resamples=200, seed=99
+    )
+    ci2 = route_group_bootstrap_ci(
+        groups, lambda a: float(a.mean()), n_resamples=200, seed=99
+    )
+    assert ci1 is not None
+    assert ci1 == ci2
+    assert ci1.low < ci1.high
 
 
 def test_exclude_warning_filters_flagged_tracks() -> None:

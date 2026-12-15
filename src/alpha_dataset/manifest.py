@@ -128,6 +128,25 @@ CANDIDATE_DATASETS: dict[str, DatasetEntry] = {
             "(conflicting historical ODbL vs CC BY-SA statements)."
         ),
     ),
+    "owner_allgau": DatasetEntry(
+        dataset_id="owner_allgau",
+        name="Owner's Allgäu tours (local held-out set)",
+        purpose=(
+            "Held-out alpine evaluation of duration methods and DEM elevation "
+            "on first-party tracks not used for tuning."
+        ),
+        expected_licence="First-party local held-out tracks (never committed)",
+        attribution_required=False,
+        source_url=None,
+        status=LicenceStatus.APPROVED,
+        timestamps_verified=True,
+        licence_verified_date="2026-12-15",
+        attribution_text=None,
+        notes=(
+            "Local-only first-party tracks placed in data/raw/owner_allgau/ "
+            "(git-ignored). Reports contain aggregate statistics only."
+        ),
+    ),
 }
 
 

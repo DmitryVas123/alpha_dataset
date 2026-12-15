@@ -66,5 +66,5 @@ files = ["src", "tests"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["garmin_fit_sdk", "garmin_fit_sdk.*"]
+module = ["garmin_fit_sdk", "garmin_fit_sdk.*", "rasterio", "rasterio.*"]
 ignore_missing_imports = true

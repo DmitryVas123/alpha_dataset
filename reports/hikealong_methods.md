@@ -9,7 +9,7 @@ Contains no coordinates, track names, hike dates, or individual records.
 - **Licence:** CC BY 4.0
 - **Source:** https://hikealongtours.com/data/
 - **Attribution:** HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.
-- **Benchmarked (UTC):** 2026-12-15T08:13:03Z
+- **Benchmarked (UTC):** 2026-12-15T13:40:13Z
 - **ALPHA version:** `0.5.0` (algorithm `0.3.0`)
 - **Validation grouping:** route-grouped (29 distinct route groups via `alpha.library.route_groups`)
 
@@ -17,12 +17,12 @@ Contains no coordinates, track names, hike dates, or individual records.
 
 Relative error is defined as `method / recorded - 1` (positive means the published method predicts longer than recorded moving time). LOO MedAE / MaxAE are leave-one-group-out validation errors after fitting a single speed multiplier via `alpha.library.compare_methods`.
 
-| Method | As-published median | As-published IQR (P25 -- P75) | As-published P05 -- P95 | As-published MedAE | Fitted multiplier | LOO MedAE | LOO MaxAE |
+| Method | As-published median (95% bootstrap CI) | IQR (P25 -- P75) | P05 -- P95 | As-published MedAE | Fitted multiplier | LOO MedAE | LOO MaxAE |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `din33466` | +41.8% | +34.4% -- +51.8% | +24.1% -- +1477.2% | 41.8% | 1.628x | 15.3% | 1183.8% |
-| `naismith_langmuir` | +6.3% | +1.8% -- +14.9% | -4.8% -- +622.1% | 7.0% | 1.191x | 12.8% | 669.3% |
-| `tobler` | -1.4% | -6.1% -- +5.6% | -11.8% -- +549899865799.1% | 6.0% | 4.053x | 75.6% | 2960439244226689024.0% |
-| `swiss` | +52.7% | +43.4% -- +64.4% | +29.6% -- +1083.2% | 52.7% | 1.692x | 12.8% | 797.7% |
+| `din33466` | +41.8% [+37.4%, +45.7%] | +34.4% -- +51.8% | +24.1% -- +1477.2% | 41.8% | 1.628x | 15.3% | 1183.8% |
+| `naismith_langmuir` | +6.3% [+4.2%, +10.0%] | +1.8% -- +14.9% | -4.8% -- +622.1% | 7.0% | 1.191x | 12.8% | 669.3% |
+| `tobler` | -1.4% [-4.1%, +1.2%] | -6.1% -- +5.6% | -11.8% -- +549899865799.1% | 6.0% | 4.053x | 75.6% | 2960439244226689024.0% |
+| `swiss` | +52.7% [+46.7%, +57.9%] | +43.4% -- +64.4% | +29.6% -- +1083.2% | 52.7% | 1.692x | 12.8% | 797.7% |
 
 **Lowest validated error (within 1 percentage point):** `naismith_langmuir`, `swiss`
 
@@ -30,12 +30,12 @@ Relative error is defined as `method / recorded - 1` (positive means the publish
 
 Excluding the 25 tracks flagged with `ELEVATION_SPIKE_DETECTED` separates watch elevation-spike artefacts from clean hiking tracks:
 
-| Method | As-published median | As-published IQR (P25 -- P75) | As-published P05 -- P95 | As-published MedAE | Fitted multiplier | LOO MedAE | LOO MaxAE |
+| Method | As-published median (95% bootstrap CI) | IQR (P25 -- P75) | P05 -- P95 | As-published MedAE | Fitted multiplier | LOO MedAE | LOO MaxAE |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `din33466` | +39.0% | +33.3% -- +45.3% | +22.9% -- +60.1% | 39.0% | 1.393x | 4.4% | 171.5% |
-| `naismith_langmuir` | +4.6% | +0.5% -- +9.8% | -6.2% -- +20.0% | 5.4% | 1.053x | 4.7% | 176.2% |
-| `tobler` | -3.3% | -7.1% -- +1.8% | -12.0% -- +10.4% | 4.7% | 0.976x | 4.6% | 178.4% |
-| `swiss` | +48.8% | +41.3% -- +56.6% | +28.9% -- +72.9% | 48.8% | 1.480x | 5.0% | 167.1% |
+| `din33466` | +39.0% [+35.8%, +42.5%] | +33.3% -- +45.3% | +22.9% -- +60.1% | 39.0% | 1.393x | 4.4% | 171.5% |
+| `naismith_langmuir` | +4.6% [+3.1%, +6.3%] | +0.5% -- +9.8% | -6.2% -- +20.0% | 5.4% | 1.053x | 4.7% | 176.2% |
+| `tobler` | -3.3% [-4.7%, -1.4%] | -7.1% -- +1.8% | -12.0% -- +10.4% | 4.7% | 0.976x | 4.6% | 178.4% |
+| `swiss` | +48.8% [+44.2%, +54.6%] | +41.3% -- +56.6% | +28.9% -- +72.9% | 48.8% | 1.480x | 5.0% | 167.1% |
 
 **Lowest validated error on clean subset (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`
 

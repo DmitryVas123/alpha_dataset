@@ -1,12 +1,13 @@
 # ALPHA Dataset --- Public Hike Benchmarks
 
-Benchmark and evaluation repository for [ALPHA](../gpx_model) (`alpha-gpx >=0.5.0,<0.6.0`).
+Benchmark and evaluation repository for [ALPHA](https://github.com/DmitryVas123/gpx_model)
+(`alpha-gpx v0.5.0`, pinned via git tag).
 
 ALPHA's speeds, thresholds, and duration methods are calibrated and tested on a small
 set of personal activities and synthetic hikes. This separate repository evaluates
 ALPHA's published methods (DIN 33466, Naismith--Langmuir, Tobler, Swiss rule),
-personal-fit sample-size gates (ADR-016, ADR-017), and repeat-route detection
-(ADR-032, ADR-040) on public hike collections.
+DEM elevation replacement (ADR-012), personal-fit sample-size gates (ADR-016,
+ADR-017), and repeat-route detection (ADR-032, ADR-040) on verified hike collections.
 
 ## Principles and boundaries
 
@@ -51,10 +52,51 @@ mypy
 alpha-dataset status
 ```
 
+## CLI workflow
+
+```bash
+# 1. Fetch an approved public dataset into data/raw/<id>/ (git-ignored)
+alpha-dataset fetch hikealong
+
+# 2. Screen tracks into data/cache/<id>.json (opt-in repeat-route grouping and DEM)
+alpha-dataset screen hikealong --group-routes --report-out reports/hikealong_quality.md
+alpha-dataset screen hikealong --elevation dem --group-routes --cache-dir data/cache/dem_run \
+  --report-out reports/hikealong_dem_quality.md
+
+# 3. Benchmark published duration methods with 95% route-group bootstrap CIs
+alpha-dataset benchmark hikealong --report-out reports/hikealong_methods.md
+
+# 4. Evaluate personal-fit learning curves (5/8-route gates) & provisional thresholds
+alpha-dataset learning-curves hikealong --check-thresholds \
+  --report-out reports/hikealong_learning_curves.md
+
+# 5. Generate consolidated Markdown + JSON summary for ALPHA's docs
+alpha-dataset summary hikealong --md-out reports/benchmark_summary.md \
+  --json-out reports/benchmark_summary.json
+
+# 6. Optional: cross-check ALPHA's FIT reader against garmin-fit-sdk (ADR-041)
+pip install -e ".[fit-check]"
+alpha-dataset fit-check data/raw/<fit_dir>
+```
+
+## Published aggregate reports (`reports/`)
+
+All reports are strictly aggregate-only (zero coordinates, names, dates, or
+individual tracks):
+
+| Report | Contents |
+|---|---|
+| [reports/benchmark_summary.md](reports/benchmark_summary.md) / [.json](reports/benchmark_summary.json) | Consolidated `hikealong` summary for ALPHA's docs (quality, methods + 95% CIs, learning curves) |
+| [reports/hikealong_quality.md](reports/hikealong_quality.md) | Recorded-GPS screening counts, warning frequencies, and metric distributions |
+| [reports/hikealong_methods.md](reports/hikealong_methods.md) | Published method comparison + 95% route-group bootstrap CIs (all vs spike-free) |
+| [reports/hikealong_dem_quality.md](reports/hikealong_dem_quality.md) & [hikealong_dem_methods.md](reports/hikealong_dem_methods.md) | Copernicus DEM GLO-30 (20 m knots) comparison: eliminates Tobler spike blow-up (`75.6%` -> `5.1%` LOO MedAE) |
+| [reports/hikealong_learning_curves.md](reports/hikealong_learning_curves.md) | `fit_speed_multiplier` & `fit_split_speeds` learning curves + `moving_min_speed_m_s` & `min_share` sweeps |
+
 ## Directory layout
 
-- `src/alpha_dataset/` --- screening, manifest/licence gate, benchmark pipelines, CLI.
-- `tests/` --- architecture rules, manifest gate tests, synthetic end-to-end tests.
-- `data/raw/` --- local-only downloaded collections (git-ignored).
-- `data/cache/` --- local-only per-track metrics cache (git-ignored).
+- `.github/workflows/tests.yml` --- CI running `ruff check`, `ruff format --check`, `mypy`, and `pytest`.
+- `src/alpha_dataset/` --- manifest gate, ingestion, screening, DEM sampling, benchmarks, learning curves, isolated FIT cross-check, summary reporting, CLI.
+- `tests/` --- architecture rules, manifest gate tests, synthetic offline tests.
+- `data/raw/` --- local-only downloaded or held-out collections (git-ignored).
+- `data/cache/` --- local-only per-track metrics & DEM tile cache (git-ignored).
 - `reports/` --- aggregate-only benchmark summaries suitable for citation in ALPHA's docs.

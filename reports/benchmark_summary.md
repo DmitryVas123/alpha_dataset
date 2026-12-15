@@ -10,7 +10,7 @@ Reproducible, aggregate-only benchmark summary produced via `alpha.library` (ADR
 - **Source:** https://hikealongtours.com/data/
 - **Attribution:** HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.
 - **Screened (UTC):** 2026-12-15T08:12:56Z
-- **Summary generated (UTC):** 2026-12-15T09:13:40Z
+- **Summary generated (UTC):** 2026-12-15T13:40:14Z
 
 ## Key takeaways for ALPHA
 
@@ -43,12 +43,14 @@ Order: `din33466` / `naismith_langmuir` / `tobler` / `swiss`.
 
 ### Detailed error ranges (clean (excluding ELEVATION_SPIKE_DETECTED))
 
-| Method | Published median | IQR (P25 -- P75) | P05 -- P95 | Fitted mult | LOO MedAE |
+95% confidence intervals are resampled by route group (1,000 cluster-bootstrap draws).
+
+| Method | Published median (95% CI) | IQR (P25 -- P75) | P05 -- P95 | Fitted mult | LOO MedAE |
 |---|---:|---:|---:|---:|---:|
-| `din33466` | +39.0% | +33.3% -- +45.3% | +22.9% -- +60.1% | 1.393x | 4.4% |
-| `naismith_langmuir` | +4.6% | +0.5% -- +9.8% | -6.2% -- +20.0% | 1.053x | 4.7% |
-| `tobler` | -3.3% | -7.1% -- +1.8% | -12.0% -- +10.4% | 0.976x | 4.6% |
-| `swiss` | +48.8% | +41.3% -- +56.6% | +28.9% -- +72.9% | 1.480x | 5.0% |
+| `din33466` | +39.0% [+35.8%, +42.5%] | +33.3% -- +45.3% | +22.9% -- +60.1% | 1.393x | 4.4% |
+| `naismith_langmuir` | +4.6% [+3.1%, +6.3%] | +0.5% -- +9.8% | -6.2% -- +20.0% | 1.053x | 4.7% |
+| `tobler` | -3.3% [-4.7%, -1.4%] | -7.1% -- +1.8% | -12.0% -- +10.4% | 0.976x | 4.6% |
+| `swiss` | +48.8% [+44.2%, +54.6%] | +41.3% -- +56.6% | +28.9% -- +72.9% | 1.480x | 5.0% |
 
 ## 3. Personal-fit learning curves (route-grouped out-of-sample)
 

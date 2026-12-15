@@ -9,7 +9,7 @@ import contextlib
 import gzip
 import time
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -111,6 +111,7 @@ def screen_bytes(
     baseline_params: alpha.BaselineParams | None = None,
     group_routes: bool = False,
     route_group_params: alpha.RouteGroupParams | None = None,
+    elevation_replacer: Callable[[alpha.Track], alpha.Track] | None = None,
 ) -> ScreeningReport:
     """Screen ``(file_name, raw_bytes)`` pairs using ``alpha.library``.
 
@@ -147,6 +148,8 @@ def screen_bytes(
         for source_track in document.tracks:
             tracks_seen += 1
             track = source_track.track
+            if elevation_replacer is not None:
+                track = elevation_replacer(track)
             if bool(np.all(np.isnan(track.time_utc_s))):
                 tracks_missing_timestamps += 1
             if bool(np.all(np.isnan(track.ele_raw_m))):
