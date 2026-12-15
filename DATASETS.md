@@ -115,30 +115,34 @@ Rule (from `gpx_model/Project_Backlog.md` and ADR-045):
 
 ## 4. `osm_hiking` --- OpenStreetMap Public GPS Traces (`tag: hiking`)
 
-- **Status:** `approved`
+- **Status:** `rejected`
 - **Candidate recorded:** 2026-12-15
 - **Verified:** 2026-12-15
-- **Canonical source:** `https://www.openstreetmap.org/traces/tag/hiking`
-  - Paginated listing: `https://www.openstreetmap.org/traces/tag/hiking?before=<id>`
-  - Raw trace data: `https://www.openstreetmap.org/traces/<id>/data`
+- **Sources checked:**
+  - Listing: `https://www.openstreetmap.org/traces/tag/hiking`
+  - OSMF Contributor Terms: `https://osmfoundation.org/wiki/Licence/Contributor_Terms`
+  - OSM Copyright & Legal FAQ: `https://www.openstreetmap.org/copyright`,
+    `https://wiki.openstreetmap.org/wiki/Legal_FAQ`
+  - Trace visibility page: `https://wiki.openstreetmap.org/wiki/Visibility_of_GPS_traces`
 - **Purpose:** Multi-hiker worldwide GPX tracks uploaded by independent
   contributors; compare ALPHA's four published duration methods (`din33466`,
   `naismith_langmuir`, `tobler`, `swiss`) across many hikers and terrains
   (ADR-046).
-- **Verified format:** Raw GPX (occasionally gzip-compressed) as uploaded by OSM
-  contributors. Per OSM Wiki (*Visibility of GPS traces*), `PUBLIC` and
-  `IDENTIFIABLE` traces retain per-point UTC timestamps and elevation where
-  recorded by the device; traces missing timestamps or elevation are counted and
-  filtered by `screening.py`.
-- **Verified licence:** Open Data Commons Open Database License (ODbL) 1.0
-  (`https://www.openstreetmap.org/copyright`), uploaded directly by contributors
-  under OpenStreetMap Contributor Terms. Aggregate benchmark statistics are a
-  Produced Work and require crediting OpenStreetMap contributors and the ODbL.
+- **Rejection reason (unclear licence for individual raw GPX trace downloads):**
+  - `Visibility_of_GPS_traces` documents metadata/timestamp visibility only and
+    makes no licence statement.
+  - The OSMF Contributor Terms authorize OSMF to sub-license contributions *"as
+    part of a database"* under ODbL 1.0 + DbCL 1.0 or CC BY-SA 2.0, while
+    historical OSM statements on the public GPX trace archive conflict (e.g.,
+    2010 ODbL proposal vs 2012 CC BY-SA statements vs raw-fact arguments).
+  - No current, unambiguous primary OSMF legal statement was found confirming
+    a single clear licence for individual raw GPX files downloaded from
+    `/traces/<id>/data`.
+  - Per project rules (applied consistently with `hikr_kaggle` and
+    `osf_balearic`), collections with unclear or conflicting licence terms are
+    **rejected** and must not be downloaded or reported on.
 - **Pre-download checklist:**
-  - [x] Confirm canonical source URL and public unauthenticated access.
-  - [x] Verify ODbL 1.0 licence and required attribution string.
-  - [x] Confirm per-point timestamps are preserved for `PUBLIC` / `IDENTIFIABLE`
-        traces (with non-timed traces cleanly counted and excluded during screening).
-  - [x] Confirm polite, bounded fetching (`--limit`, low concurrency, clear User-Agent).
-- **Attribution:**
-  > OpenStreetMap contributors. Public GPS Traces tagged `hiking`, https://www.openstreetmap.org/traces/tag/hiking. Licensed under the Open Data Commons Open Database License (ODbL 1.0), https://www.openstreetmap.org/copyright.
+  - [x] Check primary OSMF licence sources for raw GPX trace downloads
+        (ambiguous/conflicting; no clear current primary statement found).
+  - [x] Decide `approved` or `rejected` based on verified rights (**`rejected`**).
+- **Attribution:** _N/A (rejected)_

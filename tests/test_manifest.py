@@ -39,15 +39,13 @@ def test_osf_balearic_is_rejected_and_blocked() -> None:
         require_approved("osf_balearic")
 
 
-def test_osm_hiking_is_approved_and_ready() -> None:
-    entry = require_approved("osm_hiking")
-    assert entry.status is LicenceStatus.APPROVED
-    assert entry.timestamps_verified is True
+def test_osm_hiking_is_rejected_and_blocked() -> None:
+    entry = CANDIDATE_DATASETS["osm_hiking"]
+    assert entry.status is LicenceStatus.REJECTED
     assert entry.licence_verified_date == "2026-12-15"
-    assert entry.source_url == "https://www.openstreetmap.org/traces/tag/hiking"
-    assert entry.attribution_text is not None
-    assert "ODbL 1.0" in entry.attribution_text
-    assert entry.is_ready
+    assert not entry.is_ready
+    with pytest.raises(ValueError, match="not approved"):
+        require_approved("osm_hiking")
 
 
 def test_unknown_dataset_raises() -> None:

@@ -112,21 +112,20 @@ CANDIDATE_DATASETS: dict[str, DatasetEntry] = {
             "Cross-hiker comparison of published duration methods (ADR-046) "
             "across many independent hikers and terrains worldwide."
         ),
-        expected_licence="ODbL 1.0",
+        expected_licence=(
+            "Unclear (OSMF Contributor Terms cite ODbL/DbCL and CC BY-SA 2.0 "
+            "for database contents; no clear primary statement for raw GPX traces)"
+        ),
         attribution_required=True,
         source_url="https://www.openstreetmap.org/traces/tag/hiking",
-        status=LicenceStatus.APPROVED,
-        timestamps_verified=True,
+        status=LicenceStatus.REJECTED,
+        timestamps_verified=False,
         licence_verified_date="2026-12-15",
-        attribution_text=(
-            "© OpenStreetMap contributors. Public GPS Traces (tag: hiking), "
-            "https://www.openstreetmap.org/traces/tag/hiking. "
-            "Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright)."
-        ),
+        attribution_text=None,
         notes=(
-            "First-party contributor uploads under OSM Contributor Terms (ODbL 1.0). "
-            "PUBLIC/IDENTIFIABLE traces preserve per-point UTC timestamps; tracks "
-            "lacking timestamps or elevation are counted and rejected during screening."
+            "Rejected: no current unambiguous primary OSMF licence statement "
+            "found for individual raw GPX trace downloads from /traces/<id>/data "
+            "(conflicting historical ODbL vs CC BY-SA statements)."
         ),
     ),
 }

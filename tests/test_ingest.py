@@ -54,6 +54,8 @@ def test_fetch_dataset_blocks_rejected_and_unknown_without_network(
         fetch_dataset("hikr_kaggle", tmp_path)
     with pytest.raises(ValueError, match="not approved"):
         fetch_dataset("osf_balearic", tmp_path)
+    with pytest.raises(ValueError, match="not approved"):
+        fetch_dataset("osm_hiking", tmp_path)
     with pytest.raises(ValueError, match="Unknown dataset"):
         fetch_dataset("unknown_dataset", tmp_path)
 
