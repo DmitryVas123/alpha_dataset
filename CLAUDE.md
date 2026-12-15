@@ -33,7 +33,8 @@ before non-trivial work.
    - Keep any import of `garmin_fit_sdk` isolated in a dedicated `fit_check`
      module; never require it for core tests or GPX benchmarks.
 5. **Engineering standards (matching ALPHA):**
-   - Python 3.12+, strict mypy, Ruff (`line-length = 88`), pytest.
+   - Python 3.12+, strict mypy, Ruff lint & format (`ruff check .`,
+     `ruff format --check .`, `line-length = 88`), pytest.
    - SI units internally with units in field names (`distance_m`, `ascent_m`,
      `moving_time_s`).
    - Read GPX/FIT files as `bytes`, never text mode.

@@ -5,7 +5,9 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
 
 ## Phase 0 --- Foundation (complete)
 
-- Repository layout, strict `.gitignore`, `pyproject.toml` pinned to `alpha-gpx>=0.5.0,<0.6.0`.
+- Repository layout, strict `.gitignore`, `pyproject.toml` pinned to
+  `alpha-gpx @ git+https://github.com/DmitryVas123/gpx_model.git@v0.5.0`, and
+  GitHub Actions CI (`.github/workflows/tests.yml`).
 - Single import boundary (`alpha_dataset.alpha_api` -> `alpha.library`) enforced by
   `tests/test_architecture.py`.
 - Dataset manifest and licence-approval gate (`manifest.py`, [DATASETS.md](DATASETS.md)).
@@ -101,3 +103,21 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
   `hikealong` (ALPHA `0.5.0`, algorithm `0.3.0`, CC BY 4.0 attribution, zero
   coordinates and zero individual track records), ready for ALPHA's backlog item
   *"A benchmark summary in ALPHA's docs"*.
+
+## Post-v0.1.0 enhancements (complete)
+
+- **DEM elevation replacement (`dem.py`, `--elevation dem`):** Added Copernicus
+  DEM GLO-30 20 m knot bilinear sampling (matching ADR-012 while staying
+  strictly outside internal `alpha.*` modules). On all 131 `hikealong` tracks
+  ([reports/hikealong_dem_methods.md](reports/hikealong_dem_methods.md)), DEM
+  elevation reduced `ELEVATION_SPIKE_DETECTED` from `19.1%` to `12.2%`,
+  eliminated Tobler's exponential blow-up (`75.6%` -> `5.1%` LOO MedAE), and
+  brought DIN 33466 LOO MedAE from `15.3%` to `5.1%`.
+- **Uncertainty quantification (`benchmarks.py`, `summary_report.py`):** Added
+  95% route-group cluster-bootstrap confidence intervals (1,000 deterministic
+  resamples by route group) to all method benchmark tables and JSON summaries.
+- **Additional dataset vetting ([DATASETS.md](DATASETS.md), `manifest.py`):**
+  Rejected `osf_balearic` (no OSF licence, third-party tracker source) and
+  `osm_hiking` (no clear current primary OSMF licence statement for individual
+  raw GPX downloads); registered `owner_allgau` as a local-only held-out test
+  set and documented the written-consent workflow for donated hiker tracks.
