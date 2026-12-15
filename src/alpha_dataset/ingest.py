@@ -5,12 +5,9 @@ rejected collections can never be fetched. Raw track files are written only to
 ``data/raw/<dataset_id>/`` (git-ignored).
 """
 
-import contextlib
 import csv
-import gzip
 import io
 import re
-import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -25,11 +22,7 @@ from alpha_dataset.manifest import require_approved
 
 HIKEALONG_CSV_URL = "https://hikealongtours.com/data/hikes.csv"
 HIKEALONG_ALLOWED_HOST = "hikealongtours.com"
-OSM_HIKING_TRACES_URL = "https://www.openstreetmap.org/traces/tag/hiking"
-OSM_TRACE_DATA_TEMPLATE = "https://www.openstreetmap.org/traces/{trace_id}/data"
-DEFAULT_OSM_LIMIT = 200
 _SAFE_SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-_OSM_TRACE_ID_RE = re.compile(r"/traces/(\d+)\b")
 _USER_AGENT = f"alpha-dataset/{__version__} (public benchmark; open-data)"
 
 
@@ -106,91 +99,8 @@ def _download_one(
         return "failed"
     except (URLError, HTTPException, TimeoutError, OSError):
         return "failed"
-    if raw[:2] == b"\x1f\x8b":
-        with contextlib.suppress(OSError):
-            raw = gzip.decompress(raw)
     dest.write_bytes(raw)
     return "downloaded"
-
-
-def parse_osm_trace_ids_html(html: str) -> list[int]:
-    """Extract unique numeric OSM trace IDs from a ``/traces/tag/...`` page."""
-    seen: set[int] = set()
-    ids: list[int] = []
-    for match in _OSM_TRACE_ID_RE.finditer(html):
-        trace_id = int(match.group(1))
-        if trace_id not in seen:
-            seen.add(trace_id)
-            ids.append(trace_id)
-    return ids
-
-
-def _fetch_osm_hiking(
-    target_dir: Path,
-    *,
-    limit: int,
-    force: bool,
-    timeout_s: float,
-    max_workers: int,
-) -> FetchResult:
-    target_dir.mkdir(parents=True, exist_ok=True)
-    trace_ids: list[int] = []
-    seen: set[int] = set()
-    before: int | None = None
-
-    while len(trace_ids) < limit:
-        url = (
-            f"{OSM_HIKING_TRACES_URL}?before={before}"
-            if before is not None
-            else OSM_HIKING_TRACES_URL
-        )
-        page_html = _http_get_bytes(url, timeout_s=timeout_s).decode(
-            "utf-8", errors="replace"
-        )
-        page_ids = parse_osm_trace_ids_html(page_html)
-        new_ids = [tid for tid in page_ids if tid not in seen]
-        if not new_ids:
-            break
-        for tid in new_ids:
-            seen.add(tid)
-            trace_ids.append(tid)
-            if len(trace_ids) >= limit:
-                break
-        before = min(page_ids)
-        if len(trace_ids) < limit:
-            time.sleep(0.25)
-
-    entries = [
-        (f"osm_{tid}", OSM_TRACE_DATA_TEMPLATE.format(trace_id=tid))
-        for tid in trace_ids
-    ]
-    counts = {"downloaded": 0, "skipped": 0, "not_found": 0, "failed": 0}
-    polite_workers = max(1, min(max_workers, 2))
-    with ThreadPoolExecutor(max_workers=polite_workers) as pool:
-        futures = [
-            pool.submit(
-                _download_one,
-                slug,
-                gpx_url,
-                target_dir,
-                force=force,
-                timeout_s=timeout_s,
-            )
-            for slug, gpx_url in entries
-        ]
-        for future in futures:
-            counts[future.result()] += 1
-
-    return FetchResult(
-        dataset_id="osm_hiking",
-        target_dir=target_dir,
-        access_date_utc=datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        total_listed=len(entries),
-        downloaded=counts["downloaded"],
-        skipped_existing=counts["skipped"],
-        not_found=counts["not_found"],
-        failed=counts["failed"],
-    )
 
 
 def _fetch_hikealong(
@@ -236,7 +146,6 @@ def fetch_dataset(
     dataset_id: str,
     data_dir: Path,
     *,
-    limit: int | None = None,
     force: bool = False,
     timeout_s: float = 30.0,
     max_workers: int = 4,
@@ -247,15 +156,6 @@ def fetch_dataset(
     if entry.dataset_id == "hikealong":
         return _fetch_hikealong(
             target_dir,
-            force=force,
-            timeout_s=timeout_s,
-            max_workers=max_workers,
-        )
-    if entry.dataset_id == "osm_hiking":
-        effective_limit = DEFAULT_OSM_LIMIT if limit is None else max(1, limit)
-        return _fetch_osm_hiking(
-            target_dir,
-            limit=effective_limit,
             force=force,
             timeout_s=timeout_s,
             max_workers=max_workers,
