@@ -119,5 +119,35 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
 - **Additional dataset vetting ([DATASETS.md](DATASETS.md), `manifest.py`):**
   Rejected `osf_balearic` (no OSF licence, third-party tracker source) and
   `osm_hiking` (no clear current primary OSMF licence statement for individual
-  raw GPX downloads); registered `owner_allgau` as a local-only held-out test
+  raw GPX downloads); registered `owner_heldout` as a local-only held-out test
   set and documented the written-consent workflow for donated hiker tracks.
+
+## Plan steps 1.5 and 1.6 (complete, 2026-12-15)
+
+- **1.5 Route groups against trail names (`repeats.py`, `alpha-dataset
+  repeats`):** the fetch now keeps HikeAlong's `hikes.csv` beside the
+  tracks (git-ignored) for the trail ids.
+  [reports/hikealong_repeats.md](reports/hikealong_repeats.md) (131 eligible
+  hikes on 5 named trails, neutral labels): ALPHA's `route_groups` never
+  mixes trails (0 mixed groups, pair precision 100% at `min_share` 0.7 /
+  0.8 / 0.9) but splits the main trail (126 hikes) into 15 / 25 / 44 groups
+  (pair recall 15% / 8% / 4%). The log's distances on that trail range from
+  8.4 to 15.4 km (5th-95th percentile; 20% within 5% of the median), so one
+  trail name covers several loops and variants: the split is plausible and
+  the trail names cannot show whether ALPHA's groups are too fine. Grouping
+  131 hikes three times took about 28 minutes (`route_groups` compares every
+  pair).
+- **1.6 Generated hikes with known speeds (`recovery.py`, `alpha-dataset
+  recovery`):** invented loop hikes walked at known DIN factors (ALPHA's own
+  DIN time for the totals, log-normal noise sd 0.05, constant-slope climbs of
+  3-15%) through the same screening and fits.
+  [reports/synthetic_recovery.md](reports/synthetic_recovery.md): one
+  factor recovered within 1.4% (truth inside the 95% interval in every run);
+  flat factor within 6.4%, vertical factor within 12% (25% for a fast
+  climber, whose climbing time is small next to the flat time); route
+  grouping 12 / 12 in every run. Generator limits found on the way: points
+  must be under 10 s apart for ALPHA's 20 s moving window, and independent
+  sideways noise per point inflates distance (a smooth drift is used).
+- **Privacy:** the owner's held-out set is `owner_heldout`; its reports go to
+  `reports/local/` (git-ignored). `rasterio` is declared as a dependency
+  (imported directly by `dem.py`).

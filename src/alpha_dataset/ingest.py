@@ -73,6 +73,31 @@ def parse_hikealong_csv(csv_text: str) -> list[tuple[str, str]]:
     return entries
 
 
+HIKEALONG_INDEX_NAME = "hikes.csv"  # kept beside the GPX files (git-ignored)
+
+
+def parse_hikealong_trails(csv_text: str) -> dict[str, str]:
+    """Map each hike slug to its ``trail`` id from HikeAlong's ``hikes.csv``.
+
+    Hikes without a trail id are left out. The slugs come from the same
+    validated URLs as ``parse_hikealong_csv``.
+    """
+    slugs = parse_hikealong_csv(csv_text)
+    by_url = {gpx_url.rsplit("/", 2)[-2]: slug for slug, gpx_url in slugs}
+    reader = csv.DictReader(io.StringIO(csv_text))
+    if reader.fieldnames is None or "trail" not in reader.fieldnames:
+        raise ValueError("HikeAlong CSV is missing the 'trail' column.")
+    trails: dict[str, str] = {}
+    for row in reader:
+        parts = [
+            p for p in urlparse((row.get("url") or "").strip()).path.split("/") if p
+        ]
+        trail = (row.get("trail") or "").strip()
+        if len(parts) == 2 and parts[1] in by_url and trail:
+            trails.setdefault(parts[1], trail)
+    return trails
+
+
 def _http_get_bytes(url: str, *, timeout_s: float) -> bytes:
     request = Request(url, headers={"User-Agent": _USER_AGENT})
     with urlopen(request, timeout=timeout_s) as response:
@@ -113,6 +138,9 @@ def _fetch_hikealong(
     target_dir.mkdir(parents=True, exist_ok=True)
     csv_bytes = _http_get_bytes(HIKEALONG_CSV_URL, timeout_s=timeout_s)
     entries = parse_hikealong_csv(csv_bytes.decode("utf-8"))
+    # The index (trail ids for the repeat check, plan step 1.5) stays local
+    # with the tracks.
+    (target_dir / HIKEALONG_INDEX_NAME).write_bytes(csv_bytes)
 
     counts = {"downloaded": 0, "skipped": 0, "not_found": 0, "failed": 0}
     with ThreadPoolExecutor(max_workers=max_workers) as pool:

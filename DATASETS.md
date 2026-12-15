@@ -149,25 +149,26 @@ Rule (from `gpx_model/Project_Backlog.md` and ADR-045):
 
 ---
 
-## 5. `owner_allgau` --- Owner's Allgäu Tours (Local Held-Out Set)
+## 5. `owner_heldout` --- Owner's Tours (Local Held-Out Set)
 
 - **Status:** `approved` (local-only; never committed)
 - **Registered:** 2026-12-15
 - **Source:** Local user-recorded `.gpx` / `.fit` files placed in
-  `data/raw/owner_allgau/` (git-ignored).
+  `data/raw/owner_heldout/` (git-ignored).
 - **Purpose:** Held-out real-world test set (not tuned on during ALPHA's
   development) to evaluate duration methods and DEM elevation on alpine terrain.
 - **Rights & licence:** First-party recordings owned by the repository author;
   no third-party redistribution. Raw tracks stay strictly local in `data/raw/`;
-  any committed report contains aggregate statistics only.
+  its reports are written to `reports/local/` (git-ignored) and are not
+  published. The dataset name and this entry name no place, hike, or date.
 - **Usage:**
   ```bash
-  # Place local .gpx / .fit files into data/raw/owner_allgau/ (git-ignored)
-  alpha-dataset screen owner_allgau --group-routes
-  alpha-dataset benchmark owner_allgau --report-out reports/owner_allgau_methods.md
+  # Place local .gpx / .fit files into data/raw/owner_heldout/ (git-ignored)
+  alpha-dataset screen owner_heldout --group-routes
+  alpha-dataset benchmark owner_heldout --report-out reports/local/owner_heldout_methods.md
   # Optional DEM comparison:
-  alpha-dataset screen owner_allgau --elevation dem --group-routes --cache-dir data/cache/dem_run
-  alpha-dataset benchmark owner_allgau --cache-dir data/cache/dem_run --report-out reports/owner_allgau_dem_methods.md
+  alpha-dataset screen owner_heldout --elevation dem --group-routes --cache-dir data/cache/dem_run
+  alpha-dataset benchmark owner_heldout --cache-dir data/cache/dem_run --report-out reports/local/owner_heldout_dem_methods.md
   ```
 - **Attribution:** _First-party local held-out set (no external attribution required)._
 
