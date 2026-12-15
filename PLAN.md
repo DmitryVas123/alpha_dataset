@@ -61,16 +61,26 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
   once a cleanly licensed multi-hiker collection is approved (since `hikr_kaggle`
   was rejected in Phase 1).
 
-## Phase 4 --- Personal fit learning curves and repeated routes (next)
+## Phase 4 --- Personal fit learning curves and repeated routes (complete on `hikealong`)
 
-- On single-hiker collections with repeated trails (candidate: HikeAlong):
-  - Group repeated routes with `alpha.library.route_groups` (ADR-032) and evaluate
-    how route-grouped validation behaves on real repeats.
-  - Learning curves for `fit_speed_multiplier` (ADR-016, 5-route gate) and
-    `fit_split_speeds` (ADR-017, 8-route gate): out-of-sample error vs number of
-    training routes $n = 3, 5, 8, 12, \dots$.
-  - Check whether provisional thresholds (5/8-route gates, moving speed 0.3 m/s,
-    same-line 0.8 overlap) hold on real watch data.
+- Added `learning_curves.py` and `alpha-dataset learning-curves` evaluating
+  `alpha.library.route_groups` (ADR-032), `fit_speed_multiplier` (ADR-016), and
+  `fit_split_speeds` (ADR-017) with route-grouped train/test splits and
+  provisional-threshold sweeps (`--check-thresholds`).
+- Generated [reports/hikealong_learning_curves.md](reports/hikealong_learning_curves.md)
+  (106 clean tracks, 29 route groups, 50 Monte Carlo trials per $n$):
+  - **Route-grouped vs ungrouped LOO:** `fit_speed_multiplier` `4.4%` vs `4.4%`;
+    `fit_split_speeds` `4.8%` (route-grouped) vs `4.4%` (leaky ungrouped).
+  - **5-route gate (`fit_speed_multiplier`):** 100% fit rate at $n \ge 3$; OOS
+    MedAE `5.1%` (P90 `7.8%`) at $n=3$ -> `5.0%` (P90 `7.3%`) at $n=5$ -> `4.1%`
+    at $n=24$.
+  - **8-route gate (`fit_split_speeds`):** Fit rate rises from `50%` ($n=3$, P90
+    `11.4%`) and `60%` ($n=5$) to `84%` at $n=8$ (`4.9%` OOS MedAE) and `100%`
+    at $n=24$ (`4.3%`), validating the 8-route gate.
+  - **Provisional thresholds:** `moving_min_speed_m_s` (`0.2--0.5 m/s`) yields
+    `4.3%--4.9%` LOO MedAE (`0.3 m/s` = `4.4%`); `RouteGroupParams.min_share`
+    (`0.7 / 0.8 / 0.9`) shifts group count (`19 / 29 / 47`) while LOO MedAE
+    remains stable (`4.4%--4.7%`).
 
 ## Phase 5 --- Independent FIT reader verification (optional)
 
