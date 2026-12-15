@@ -87,6 +87,48 @@ CANDIDATE_DATASETS: dict[str, DatasetEntry] = {
             "contradicting the third-party CC0 claim on Kaggle."
         ),
     ),
+    "osf_balearic": DatasetEntry(
+        dataset_id="osf_balearic",
+        name="OSF Balearic Islands Hiking GPS Trajectories",
+        purpose=(
+            "Cross-hiker comparison of published duration methods (ADR-046); "
+            "~15,376 GPX tracks from ~2,965 users."
+        ),
+        expected_licence="None specified on OSF (third-party sport tracker source)",
+        attribution_required=False,
+        source_url="https://osf.io/77n9t/",
+        status=LicenceStatus.REJECTED,
+        timestamps_verified=False,
+        licence_verified_date="2026-12-15",
+        notes=(
+            "Rejected: OSF node metadata reports node_license=None and tracks "
+            "originated from an unnamed third-party sport tracker application."
+        ),
+    ),
+    "osm_hiking": DatasetEntry(
+        dataset_id="osm_hiking",
+        name="OpenStreetMap Public GPS Traces (tag: hiking)",
+        purpose=(
+            "Cross-hiker comparison of published duration methods (ADR-046) "
+            "across many independent hikers and terrains worldwide."
+        ),
+        expected_licence="ODbL 1.0",
+        attribution_required=True,
+        source_url="https://www.openstreetmap.org/traces/tag/hiking",
+        status=LicenceStatus.APPROVED,
+        timestamps_verified=True,
+        licence_verified_date="2026-12-15",
+        attribution_text=(
+            "© OpenStreetMap contributors. Public GPS Traces (tag: hiking), "
+            "https://www.openstreetmap.org/traces/tag/hiking. "
+            "Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright)."
+        ),
+        notes=(
+            "First-party contributor uploads under OSM Contributor Terms (ODbL 1.0). "
+            "PUBLIC/IDENTIFIABLE traces preserve per-point UTC timestamps; tracks "
+            "lacking timestamps or elevation are counted and rejected during screening."
+        ),
+    ),
 }
 
 

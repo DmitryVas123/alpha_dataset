@@ -1,0 +1,787 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-15T09:32:57Z",
+  "alpha_version": "0.5.0",
+  "algorithm_version": "0.3.0",
+  "dataset_id": "osm_hiking",
+  "dataset_name": "OpenStreetMap Public GPS Traces (tag: hiking)",
+  "licence": "ODbL 1.0",
+  "source_url": "https://www.openstreetmap.org/traces/tag/hiking",
+  "attribution_text": "\u00a9 OpenStreetMap contributors. Public GPS Traces (tag: hiking), https://www.openstreetmap.org/traces/tag/hiking. Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright).",
+  "screened_at_utc": "2026-12-15T09:32:41Z",
+  "quality": {
+    "dataset_id": "osm_hiking",
+    "dataset_name": "OpenStreetMap Public GPS Traces (tag: hiking)",
+    "licence": "ODbL 1.0",
+    "attribution_text": "\u00a9 OpenStreetMap contributors. Public GPS Traces (tag: hiking), https://www.openstreetmap.org/traces/tag/hiking. Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright).",
+    "source_url": "https://www.openstreetmap.org/traces/tag/hiking",
+    "generated_at_utc": "2026-12-15T09:32:41Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "files_seen": 200,
+    "tracks_seen": 288,
+    "tracks_missing_timestamps": 0,
+    "tracks_missing_elevation": 1,
+    "eligible_count": 223,
+    "elapsed_seconds": 13.143,
+    "read_errors": {
+      "DECODE_ERROR": 2
+    },
+    "rejection_reasons": {
+      "ascent unknown (incomplete elevation)": 8,
+      "moving time 0 min < 30 min": 14,
+      "moving time 1 min < 30 min": 4,
+      "moving time 10 min < 30 min": 1,
+      "moving time 11 min < 30 min": 1,
+      "moving time 12 min < 30 min": 2,
+      "moving time 14 min < 30 min": 1,
+      "moving time 16 min < 30 min": 1,
+      "moving time 17 min < 30 min": 1,
+      "moving time 18 min < 30 min": 1,
+      "moving time 19 min < 30 min": 2,
+      "moving time 2 min < 30 min": 2,
+      "moving time 20 min < 30 min": 3,
+      "moving time 22 min < 30 min": 1,
+      "moving time 24 min < 30 min": 4,
+      "moving time 26 min < 30 min": 4,
+      "moving time 28 min < 30 min": 2,
+      "moving time 29 min < 30 min": 1,
+      "moving time 5 min < 30 min": 2,
+      "moving time 6 min < 30 min": 3,
+      "moving time 8 min < 30 min": 3,
+      "moving time 9 min < 30 min": 2,
+      "no timestamps, so no moving time": 2
+    },
+    "warning_counts": {
+      "DUPLICATE_POINTS": 4,
+      "ELEVATION_SPIKE_DETECTED": 146,
+      "GPS_JUMP_DETECTED": 170,
+      "GRADIENT_OUTLIER": 15,
+      "KIND_INFERRED": 285,
+      "MISSING_ELEVATION": 12,
+      "MISSING_TIMESTAMPS": 2,
+      "NON_MONOTONIC_TIME": 9,
+      "RECORDING_GAP": 166,
+      "SOURCE_SEGMENT_GAP": 28
+    },
+    "distance_m": {
+      "count": 223,
+      "min_value": 1413.0815935877558,
+      "p05": 2424.53862541946,
+      "p25": 5589.885886072279,
+      "median": 10500.00082580162,
+      "p75": 21113.636029562877,
+      "p95": 291242.2530175574,
+      "max_value": 315780.56137093063
+    },
+    "ascent_m": {
+      "count": 223,
+      "min_value": 6.099999999999909,
+      "p05": 44.379000000000005,
+      "p25": 209.19998168945312,
+      "median": 497.0,
+      "p75": 1006.95,
+      "p95": 1725.2799999999988,
+      "max_value": 3707.4000854492188
+    },
+    "descent_m": {
+      "count": 223,
+      "min_value": 10.599999999999994,
+      "p05": 33.63600000000011,
+      "p25": 191.125,
+      "median": 508.19000000000005,
+      "p75": 1060.0000000000002,
+      "p95": 1725.6955578613276,
+      "max_value": 3732.2000732421875
+    },
+    "moving_time_s": {
+      "count": 223,
+      "min_value": 1840.0,
+      "p05": 2273.5,
+      "p25": 3589.5,
+      "median": 7459.0,
+      "p75": 10684.5,
+      "p95": 18609.99999999999,
+      "max_value": 38465.0
+    }
+  },
+  "methods_all": {
+    "dataset_id": "osm_hiking",
+    "dataset_name": "OpenStreetMap Public GPS Traces (tag: hiking)",
+    "licence": "ODbL 1.0",
+    "attribution_text": "\u00a9 OpenStreetMap contributors. Public GPS Traces (tag: hiking), https://www.openstreetmap.org/traces/tag/hiking. Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright).",
+    "source_url": "https://www.openstreetmap.org/traces/tag/hiking",
+    "generated_at_utc": "2026-12-15T09:32:57Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "subset_label": "all eligible",
+    "n_activities": 223,
+    "n_groups": 223,
+    "route_grouped": false,
+    "fit_status": "fitted",
+    "min_groups": 5,
+    "lowest_methods": [
+      "swiss"
+    ],
+    "methods": [
+      {
+        "method": "din33466",
+        "label": "DIN 33466 standard",
+        "as_published": {
+          "count": 223,
+          "p05": 0.21043110765209558,
+          "p25": 0.6438895285094787,
+          "median": 1.7671227508000174,
+          "p75": 3.48286733852811,
+          "p95": 28.300050575658144,
+          "median_abs_error": 1.7671227508000174
+        },
+        "fitted_multiplier": 3.25332378144161,
+        "validated_folds": 223,
+        "validated_median_abs_error": 0.48206835496578326,
+        "validated_max_abs_error": 9.184243775894485
+      },
+      {
+        "method": "naismith_langmuir",
+        "label": "Naismith-Langmuir",
+        "as_published": {
+          "count": 223,
+          "p05": -0.1597250145070704,
+          "p25": 0.10276661129057985,
+          "median": 0.6457092203503734,
+          "p75": 2.168673794943228,
+          "p95": 22.221605892358713,
+          "median_abs_error": 0.6457092203503734
+        },
+        "fitted_multiplier": 2.226108594413447,
+        "validated_folds": 223,
+        "validated_median_abs_error": 0.5013672451814082,
+        "validated_max_abs_error": 10.80089094938283
+      },
+      {
+        "method": "tobler",
+        "label": "Tobler",
+        "as_published": {
+          "count": 223,
+          "p05": -0.19071107343148277,
+          "p25": 0.04589217547999824,
+          "median": 1.3603491404374535,
+          "p75": 4.117238711636484,
+          "p95": 23.907986819585624,
+          "median_abs_error": 1.3603491404374535
+        },
+        "fitted_multiplier": 3.8045435939714287,
+        "validated_folds": 223,
+        "validated_median_abs_error": 0.7233411189716137,
+        "validated_max_abs_error": 23726045074.20402
+      },
+      {
+        "method": "swiss",
+        "label": "Swiss hiking trails rule of thumb",
+        "as_published": {
+          "count": 223,
+          "p05": 0.2974254729692617,
+          "p25": 0.7392348766213915,
+          "median": 1.6029431859516454,
+          "p75": 3.39954198188998,
+          "p95": 28.800728295846753,
+          "median_abs_error": 1.6029431859516454
+        },
+        "fitted_multiplier": 3.2925948697832816,
+        "validated_folds": 223,
+        "validated_median_abs_error": 0.4613677214556491,
+        "validated_max_abs_error": 9.238689899543832
+      }
+    ],
+    "stratified": [
+      {
+        "dimension": "Distance",
+        "bucket": "< 8 km",
+        "count": 83,
+        "median_errors": {
+          "din33466": 0.9893620988560998,
+          "naismith_langmuir": 0.3504562845002879,
+          "tobler": 0.3062455871129235,
+          "swiss": 1.0122753717240216
+        },
+        "median_abs_errors": {
+          "din33466": 0.9893620988560998,
+          "naismith_langmuir": 0.3504562845002879,
+          "tobler": 0.3175712172086751,
+          "swiss": 1.0122753717240216
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": "8 -- 12 km",
+        "count": 38,
+        "median_errors": {
+          "din33466": 2.0456826422184746,
+          "naismith_langmuir": 0.731230485778678,
+          "tobler": 1.4637032237869603,
+          "swiss": 1.7444614561696017
+        },
+        "median_abs_errors": {
+          "din33466": 2.0456826422184746,
+          "naismith_langmuir": 0.731230485778678,
+          "tobler": 1.4637032237869603,
+          "swiss": 1.7444614561696017
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": ">= 12 km",
+        "count": 102,
+        "median_errors": {
+          "din33466": 3.364815899424758,
+          "naismith_langmuir": 2.216874729873,
+          "tobler": 2.280719064472084,
+          "swiss": 3.5099824047211072
+        },
+        "median_abs_errors": {
+          "din33466": 3.364815899424758,
+          "naismith_langmuir": 2.216874729873,
+          "tobler": 2.280719064472084,
+          "swiss": 3.5099824047211072
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "< 150 m",
+        "count": 43,
+        "median_errors": {
+          "din33466": 1.6545493969547214,
+          "naismith_langmuir": 0.9230427169790394,
+          "tobler": 1.1396080936034156,
+          "swiss": 1.873508788435975
+        },
+        "median_abs_errors": {
+          "din33466": 1.6545493969547214,
+          "naismith_langmuir": 0.9230427169790394,
+          "tobler": 1.1396080936034156,
+          "swiss": 1.873508788435975
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "150 -- 400 m",
+        "count": 50,
+        "median_errors": {
+          "din33466": 0.9835797766381952,
+          "naismith_langmuir": 0.30122265682394367,
+          "tobler": 0.2501339946937766,
+          "swiss": 0.9607397217701342
+        },
+        "median_abs_errors": {
+          "din33466": 0.9835797766381952,
+          "naismith_langmuir": 0.30122265682394367,
+          "tobler": 0.28185121625190973,
+          "swiss": 0.9607397217701342
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": ">= 400 m",
+        "count": 130,
+        "median_errors": {
+          "din33466": 2.0994399607389487,
+          "naismith_langmuir": 0.7312543788606326,
+          "tobler": 2.1320064779476957,
+          "swiss": 1.7542819519117314
+        },
+        "median_abs_errors": {
+          "din33466": 2.0994399607389487,
+          "naismith_langmuir": 0.7312543788606326,
+          "tobler": 2.1320064779476957,
+          "swiss": 1.7542819519117314
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "< 2%",
+        "count": 81,
+        "median_errors": {
+          "din33466": 4.231888115072483,
+          "naismith_langmuir": 3.042700766732117,
+          "tobler": 3.0089688834940747,
+          "swiss": 4.376411423268186
+        },
+        "median_abs_errors": {
+          "din33466": 4.231888115072483,
+          "naismith_langmuir": 3.042700766732117,
+          "tobler": 3.0089688834940747,
+          "swiss": 4.376411423268186
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "2 -- 5%",
+        "count": 41,
+        "median_errors": {
+          "din33466": 0.5831184250063908,
+          "naismith_langmuir": 0.10276661129057985,
+          "tobler": 0.04640888860483794,
+          "swiss": 0.7784253484153374
+        },
+        "median_abs_errors": {
+          "din33466": 0.5831184250063908,
+          "naismith_langmuir": 0.19200777080748876,
+          "tobler": 0.18362900101391333,
+          "swiss": 0.7784253484153374
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": ">= 5%",
+        "count": 101,
+        "median_errors": {
+          "din33466": 1.2354770520393061,
+          "naismith_langmuir": 0.39096494540109616,
+          "tobler": 0.5232574502384635,
+          "swiss": 1.154219136204504
+        },
+        "median_abs_errors": {
+          "din33466": 1.2354770520393061,
+          "naismith_langmuir": 0.39096494540109616,
+          "tobler": 0.5232574502384635,
+          "swiss": 1.154219136204504
+        }
+      }
+    ]
+  },
+  "methods_clean": {
+    "dataset_id": "osm_hiking",
+    "dataset_name": "OpenStreetMap Public GPS Traces (tag: hiking)",
+    "licence": "ODbL 1.0",
+    "attribution_text": "\u00a9 OpenStreetMap contributors. Public GPS Traces (tag: hiking), https://www.openstreetmap.org/traces/tag/hiking. Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright).",
+    "source_url": "https://www.openstreetmap.org/traces/tag/hiking",
+    "generated_at_utc": "2026-12-15T09:32:57Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "subset_label": "clean (excluding ELEVATION_SPIKE_DETECTED)",
+    "n_activities": 91,
+    "n_groups": 91,
+    "route_grouped": false,
+    "fit_status": "fitted",
+    "min_groups": 5,
+    "lowest_methods": [
+      "swiss"
+    ],
+    "methods": [
+      {
+        "method": "din33466",
+        "label": "DIN 33466 standard",
+        "as_published": {
+          "count": 91,
+          "p05": 0.08322905449389928,
+          "p25": 0.35005557091478856,
+          "median": 0.6162527359957461,
+          "p75": 1.075115895594291,
+          "p95": 4.359295452758294,
+          "median_abs_error": 0.6162527359957461
+        },
+        "fitted_multiplier": 1.8925810697989043,
+        "validated_folds": 91,
+        "validated_median_abs_error": 0.27517308918744077,
+        "validated_max_abs_error": 15.667139355834937
+      },
+      {
+        "method": "naismith_langmuir",
+        "label": "Naismith-Langmuir",
+        "as_published": {
+          "count": 91,
+          "p05": -0.21435362485365794,
+          "p25": -0.08104762015883532,
+          "median": 0.10276661129057985,
+          "p75": 0.5113673659234284,
+          "p95": 2.8636870477871477,
+          "median_abs_error": 0.19857670942111327
+        },
+        "fitted_multiplier": 1.3193423061228546,
+        "validated_folds": 91,
+        "validated_median_abs_error": 0.27774423605539966,
+        "validated_max_abs_error": 18.055533124832706
+      },
+      {
+        "method": "tobler",
+        "label": "Tobler",
+        "as_published": {
+          "count": 91,
+          "p05": -0.24307240634893634,
+          "p25": -0.13773291977350938,
+          "median": 0.04640888860483794,
+          "p75": 0.41329058562804266,
+          "p95": 2.8547662928217257,
+          "median_abs_error": 0.18362900101391333
+        },
+        "fitted_multiplier": 1.272491749155338,
+        "validated_folds": 91,
+        "validated_median_abs_error": 0.29219271754927656,
+        "validated_max_abs_error": 18.127069335645007
+      },
+      {
+        "method": "swiss",
+        "label": "Swiss hiking trails rule of thumb",
+        "as_published": {
+          "count": 91,
+          "p05": 0.11099270641149428,
+          "p25": 0.4291349094540988,
+          "median": 0.7207900027056844,
+          "p75": 1.1772027703279908,
+          "p95": 4.481006609498395,
+          "median_abs_error": 0.7207900027056844
+        },
+        "fitted_multiplier": 1.9898142036570785,
+        "validated_folds": 91,
+        "validated_median_abs_error": 0.26136479285870273,
+        "validated_max_abs_error": 15.062985840424307
+      }
+    ],
+    "stratified": [
+      {
+        "dimension": "Distance",
+        "bucket": "< 8 km",
+        "count": 46,
+        "median_errors": {
+          "din33466": 0.5930398225897737,
+          "naismith_langmuir": 0.10457492466645035,
+          "tobler": 0.040165275877958706,
+          "swiss": 0.7427711571312158
+        },
+        "median_abs_errors": {
+          "din33466": 0.5930398225897737,
+          "naismith_langmuir": 0.17755476815893084,
+          "tobler": 0.16028827796744632,
+          "swiss": 0.7427711571312158
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": "8 -- 12 km",
+        "count": 12,
+        "median_errors": {
+          "din33466": 0.4009080051106819,
+          "naismith_langmuir": 0.02503258623326049,
+          "tobler": -0.05299274478956745,
+          "swiss": 0.5129826668560004
+        },
+        "median_abs_errors": {
+          "din33466": 0.4009080051106819,
+          "naismith_langmuir": 0.18735680143708872,
+          "tobler": 0.1841148106173366,
+          "swiss": 0.5129826668560004
+        }
+      },
+      {
+        "dimension": "Distance",
+        "bucket": ">= 12 km",
+        "count": 33,
+        "median_errors": {
+          "din33466": 0.6709897520952564,
+          "naismith_langmuir": 0.138887767128258,
+          "tobler": 0.07365303655184774,
+          "swiss": 0.7576797505370987
+        },
+        "median_abs_errors": {
+          "din33466": 0.6709897520952564,
+          "naismith_langmuir": 0.20480302554864804,
+          "tobler": 0.18833970558501845,
+          "swiss": 0.7576797505370987
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "< 150 m",
+        "count": 28,
+        "median_errors": {
+          "din33466": 0.5708192689067718,
+          "naismith_langmuir": 0.05987626864733031,
+          "tobler": 0.015228416912212384,
+          "swiss": 0.7008725037537729
+        },
+        "median_abs_errors": {
+          "din33466": 0.5708192689067718,
+          "naismith_langmuir": 0.17651680405218884,
+          "tobler": 0.1789690559572351,
+          "swiss": 0.7008725037537729
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": "150 -- 400 m",
+        "count": 28,
+        "median_errors": {
+          "din33466": 0.7137376756538321,
+          "naismith_langmuir": 0.2119463392205908,
+          "tobler": 0.08182137534930933,
+          "swiss": 0.8087119904697744
+        },
+        "median_abs_errors": {
+          "din33466": 0.7137376756538321,
+          "naismith_langmuir": 0.2165939202703877,
+          "tobler": 0.1862585033890608,
+          "swiss": 0.8087119904697744
+        }
+      },
+      {
+        "dimension": "Ascent",
+        "bucket": ">= 400 m",
+        "count": 35,
+        "median_errors": {
+          "din33466": 0.6162527359957461,
+          "naismith_langmuir": 0.0914724293539757,
+          "tobler": 0.03679825440952711,
+          "swiss": 0.6593913918025434
+        },
+        "median_abs_errors": {
+          "din33466": 0.6162527359957461,
+          "naismith_langmuir": 0.19857670942111327,
+          "tobler": 0.16272145143646388,
+          "swiss": 0.6593913918025434
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "< 2%",
+        "count": 25,
+        "median_errors": {
+          "din33466": 1.0513881349059977,
+          "naismith_langmuir": 0.579936387291921,
+          "tobler": 0.45290752550719326,
+          "swiss": 1.1622744241745266
+        },
+        "median_abs_errors": {
+          "din33466": 1.0513881349059977,
+          "naismith_langmuir": 0.579936387291921,
+          "tobler": 0.45290752550719326,
+          "swiss": 1.1622744241745266
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": "2 -- 5%",
+        "count": 30,
+        "median_errors": {
+          "din33466": 0.4434288519117996,
+          "naismith_langmuir": 0.04125442440528204,
+          "tobler": -0.036898113633010765,
+          "swiss": 0.6065556728907843
+        },
+        "median_abs_errors": {
+          "din33466": 0.4434288519117996,
+          "naismith_langmuir": 0.13018452364087674,
+          "tobler": 0.16028827796744632,
+          "swiss": 0.6065556728907843
+        }
+      },
+      {
+        "dimension": "Average climb gradient",
+        "bucket": ">= 5%",
+        "count": 36,
+        "median_errors": {
+          "din33466": 0.6946188836715371,
+          "naismith_langmuir": 0.10993158337826825,
+          "tobler": 0.03535995878030329,
+          "swiss": 0.7392348766213915
+        },
+        "median_abs_errors": {
+          "din33466": 0.6946188836715371,
+          "naismith_langmuir": 0.19920459781128197,
+          "tobler": 0.15425729982298386,
+          "swiss": 0.7392348766213915
+        }
+      }
+    ]
+  },
+  "learning_curves": {
+    "dataset_id": "osm_hiking",
+    "dataset_name": "OpenStreetMap Public GPS Traces (tag: hiking)",
+    "licence": "ODbL 1.0",
+    "attribution_text": "\u00a9 OpenStreetMap contributors. Public GPS Traces (tag: hiking), https://www.openstreetmap.org/traces/tag/hiking. Licensed ODbL 1.0 (https://www.openstreetmap.org/copyright).",
+    "source_url": "https://www.openstreetmap.org/traces/tag/hiking",
+    "generated_at_utc": "2026-12-15T09:32:57Z",
+    "alpha_version": "0.5.0",
+    "algorithm_version": "0.3.0",
+    "subset_label": "clean (excluding ELEVATION_SPIKE_DETECTED)",
+    "n_trials": 50,
+    "seed": 42,
+    "repeats": {
+      "n_activities": 91,
+      "n_groups": 91,
+      "singleton_groups": 91,
+      "multi_repeat_groups": 0,
+      "max_group_size": 1,
+      "median_repeat_group_size": null
+    },
+    "grouping_comparison": [
+      {
+        "model": "fit_speed_multiplier",
+        "grouped_status": "fitted",
+        "grouped_folds": 91,
+        "grouped_medae": 0.27517308918744077,
+        "grouped_maxae": 15.667139355834937,
+        "ungrouped_status": "fitted",
+        "ungrouped_folds": 91,
+        "ungrouped_medae": 0.27517308918744077,
+        "ungrouped_maxae": 15.667139355834937
+      },
+      {
+        "model": "fit_split_speeds",
+        "grouped_status": "fitted",
+        "grouped_folds": 91,
+        "grouped_medae": 0.2480500515930788,
+        "grouped_maxae": 15.095685769004653,
+        "ungrouped_status": "fitted",
+        "ungrouped_folds": 91,
+        "ungrouped_medae": 0.2480500515930788,
+        "ungrouped_maxae": 15.095685769004653
+      }
+    ],
+    "multiplier_curve": [
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 3,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.25751626556782736,
+        "oos_medae_p25": 0.20841511463335688,
+        "oos_medae_p75": 0.36022267124324125,
+        "oos_medae_p90": 0.5036472684134277
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 5,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.23426518110610667,
+        "oos_medae_p25": 0.2070669032078271,
+        "oos_medae_p75": 0.3248987896283945,
+        "oos_medae_p90": 0.4020600812950482
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 8,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.26869472226123936,
+        "oos_medae_p25": 0.21981840695823168,
+        "oos_medae_p75": 0.35118844612623823,
+        "oos_medae_p90": 0.39880973249452734
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 12,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.2624977100508869,
+        "oos_medae_p25": 0.22797619459978288,
+        "oos_medae_p75": 0.3404672491793037,
+        "oos_medae_p90": 0.3616240011696162
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 16,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.27981958053895517,
+        "oos_medae_p25": 0.22651078450216866,
+        "oos_medae_p75": 0.31225752568982873,
+        "oos_medae_p90": 0.35949881574445597
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 20,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.27976876085410324,
+        "oos_medae_p25": 0.2541364448603681,
+        "oos_medae_p75": 0.3128550731066918,
+        "oos_medae_p90": 0.36391201886334773
+      },
+      {
+        "model": "fit_speed_multiplier",
+        "n_train_groups": 24,
+        "n_trials": 50,
+        "fitted_trials": 50,
+        "oos_medae_median": 0.2625802791054328,
+        "oos_medae_p25": 0.23751757947448074,
+        "oos_medae_p75": 0.3095370358558225,
+        "oos_medae_p90": 0.3449201319758028
+      }
+    ],
+    "split_curve": [
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 3,
+        "n_trials": 50,
+        "fitted_trials": 28,
+        "oos_medae_median": 0.24770250321633538,
+        "oos_medae_p25": 0.20215493177579597,
+        "oos_medae_p75": 0.3209186420858622,
+        "oos_medae_p90": 0.360119309293605
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 5,
+        "n_trials": 50,
+        "fitted_trials": 38,
+        "oos_medae_median": 0.2497281615615838,
+        "oos_medae_p25": 0.21940424770396827,
+        "oos_medae_p75": 0.2877940871161141,
+        "oos_medae_p90": 0.35548142398058985
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 8,
+        "n_trials": 50,
+        "fitted_trials": 41,
+        "oos_medae_median": 0.2538693116480151,
+        "oos_medae_p25": 0.21053721105660606,
+        "oos_medae_p75": 0.2896915869634529,
+        "oos_medae_p90": 0.3723882833960118
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 12,
+        "n_trials": 50,
+        "fitted_trials": 38,
+        "oos_medae_median": 0.24303512625089269,
+        "oos_medae_p25": 0.22445786184677116,
+        "oos_medae_p75": 0.27452654247682184,
+        "oos_medae_p90": 0.33677660684535093
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 16,
+        "n_trials": 50,
+        "fitted_trials": 43,
+        "oos_medae_median": 0.26985844637683165,
+        "oos_medae_p25": 0.22483765311281484,
+        "oos_medae_p75": 0.29522435317888396,
+        "oos_medae_p90": 0.31713482387559094
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 20,
+        "n_trials": 50,
+        "fitted_trials": 44,
+        "oos_medae_median": 0.26541239257751914,
+        "oos_medae_p25": 0.23706524921920563,
+        "oos_medae_p75": 0.29234043303684126,
+        "oos_medae_p90": 0.3287151165780947
+      },
+      {
+        "model": "fit_split_speeds",
+        "n_train_groups": 24,
+        "n_trials": 50,
+        "fitted_trials": 42,
+        "oos_medae_median": 0.26148371488226196,
+        "oos_medae_p25": 0.237741079246374,
+        "oos_medae_p75": 0.27847848995257596,
+        "oos_medae_p90": 0.30619172448147625
+      }
+    ],
+    "moving_speed_sensitivity": [],
+    "overlap_sensitivity": []
+  }
+}

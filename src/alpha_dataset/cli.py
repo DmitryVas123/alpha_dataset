@@ -60,9 +60,15 @@ def _cmd_status() -> int:
     return 0
 
 
-def _cmd_fetch(dataset_id: str, data_dir: Path, *, force: bool) -> int:
+def _cmd_fetch(
+    dataset_id: str,
+    data_dir: Path,
+    *,
+    limit: int | None,
+    force: bool,
+) -> int:
     try:
-        result = fetch_dataset(dataset_id, data_dir, force=force)
+        result = fetch_dataset(dataset_id, data_dir, limit=limit, force=force)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -334,6 +340,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="Re-download files even if they already exist locally.",
     )
+    fetch_parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Max traces to fetch for paginated sources (e.g. osm_hiking).",
+    )
 
     screen_parser = sub.add_parser(
         "screen",
@@ -490,7 +502,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "status":
         return _cmd_status()
     if args.command == "fetch":
-        return _cmd_fetch(args.dataset_id, args.data_dir, force=args.force)
+        return _cmd_fetch(
+            args.dataset_id, args.data_dir, limit=args.limit, force=args.force
+        )
     if args.command == "screen":
         return _cmd_screen(
             args.dataset_id,

@@ -83,3 +83,62 @@ Rule (from `gpx_model/Project_Backlog.md` and ADR-045):
         on rights grounds before download).
   - [ ] Record dataset version, access date, and attribution/citation (not applicable).
 - **Attribution:** _N/A (rejected)_
+
+---
+
+## 3. `osf_balearic` --- OSF Balearic Islands Hiking GPS Trajectories
+
+- **Status:** `rejected`
+- **Candidate recorded:** 2026-12-15
+- **Verified:** 2026-12-15
+- **Source checked:**
+  - OSF repository: `https://osf.io/77n9t/` (`https://api.osf.io/v2/nodes/77n9t/`)
+  - Associated paper: Lera et al. (2017), PLOS ONE (`PMC5443505`), 15,376 GPX files
+    from ~2,965 users (2009--2016)
+- **Purpose:** Large multi-hiker GPX collection for cross-hiker duration method
+  benchmarking (ADR-046).
+- **Rejection reason (missing licence / unclear third-party provenance):**
+  - The OSF node API (`https://api.osf.io/v2/nodes/77n9t/`) returns
+    `node_license: None` and `license: None` (no licence granted for reuse).
+  - The paper describes the source as *"GPS traces from a sport social tracker
+    application"*, without documented re-licensing permission from the original
+    contributors or platform.
+  - Per project rules, collections without an explicit open licence and clear
+    provenance are **rejected** and must not be downloaded or processed.
+- **Pre-download checklist:**
+  - [x] Check OSF licence metadata and original track provenance (no licence
+        attached; third-party sport tracker provenance).
+  - [x] Decide `approved` or `rejected` based on verified rights (**`rejected`**).
+- **Attribution:** _N/A (rejected)_
+
+---
+
+## 4. `osm_hiking` --- OpenStreetMap Public GPS Traces (`tag: hiking`)
+
+- **Status:** `approved`
+- **Candidate recorded:** 2026-12-15
+- **Verified:** 2026-12-15
+- **Canonical source:** `https://www.openstreetmap.org/traces/tag/hiking`
+  - Paginated listing: `https://www.openstreetmap.org/traces/tag/hiking?before=<id>`
+  - Raw trace data: `https://www.openstreetmap.org/traces/<id>/data`
+- **Purpose:** Multi-hiker worldwide GPX tracks uploaded by independent
+  contributors; compare ALPHA's four published duration methods (`din33466`,
+  `naismith_langmuir`, `tobler`, `swiss`) across many hikers and terrains
+  (ADR-046).
+- **Verified format:** Raw GPX (occasionally gzip-compressed) as uploaded by OSM
+  contributors. Per OSM Wiki (*Visibility of GPS traces*), `PUBLIC` and
+  `IDENTIFIABLE` traces retain per-point UTC timestamps and elevation where
+  recorded by the device; traces missing timestamps or elevation are counted and
+  filtered by `screening.py`.
+- **Verified licence:** Open Data Commons Open Database License (ODbL) 1.0
+  (`https://www.openstreetmap.org/copyright`), uploaded directly by contributors
+  under OpenStreetMap Contributor Terms. Aggregate benchmark statistics are a
+  Produced Work and require crediting OpenStreetMap contributors and the ODbL.
+- **Pre-download checklist:**
+  - [x] Confirm canonical source URL and public unauthenticated access.
+  - [x] Verify ODbL 1.0 licence and required attribution string.
+  - [x] Confirm per-point timestamps are preserved for `PUBLIC` / `IDENTIFIABLE`
+        traces (with non-timed traces cleanly counted and excluded during screening).
+  - [x] Confirm polite, bounded fetching (`--limit`, low concurrency, clear User-Agent).
+- **Attribution:**
+  > OpenStreetMap contributors. Public GPS Traces tagged `hiking`, https://www.openstreetmap.org/traces/tag/hiking. Licensed under the Open Data Commons Open Database License (ODbL 1.0), https://www.openstreetmap.org/copyright.
