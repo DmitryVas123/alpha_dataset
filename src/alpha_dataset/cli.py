@@ -235,12 +235,8 @@ def _cmd_learning_curves(
             return 2
         raw_items = list(iter_track_files(raw_target))
         group_map = {t.track_index: t.sample.group for t in all_tracks}
-        moving_rows = sweep_moving_speed_threshold(
-            raw_items, group_by_index=group_map
-        )
-        overlap_rows = sweep_overlap_threshold(
-            raw_items, clean_tracks=target_tracks
-        )
+        moving_rows = sweep_moving_speed_threshold(raw_items, group_by_index=group_map)
+        overlap_rows = sweep_overlap_threshold(raw_items, clean_tracks=target_tracks)
 
     report = evaluate_learning_curves(
         target_tracks,
@@ -255,9 +251,7 @@ def _cmd_learning_curves(
 
     if report_out is not None:
         report_out.parent.mkdir(parents=True, exist_ok=True)
-        report_out.write_text(
-            format_learning_curves_markdown(report), encoding="utf-8"
-        )
+        report_out.write_text(format_learning_curves_markdown(report), encoding="utf-8")
         print(f"\nReport written: {report_out}")
 
     return 0
@@ -305,9 +299,7 @@ def _cmd_summary(
         )
         return 2
 
-    summary = build_benchmark_summary(
-        cached, entry, n_trials=n_trials, seed=seed
-    )
+    summary = build_benchmark_summary(cached, entry, n_trials=n_trials, seed=seed)
     md_out.parent.mkdir(parents=True, exist_ok=True)
     md_out.write_text(format_summary_markdown(summary), encoding="utf-8")
     write_summary_json(summary, json_out)
@@ -487,8 +479,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         type=Path,
         default=Path("reports/benchmark_summary.md"),
         help=(
-            "Output path for Markdown summary "
-            "(default: reports/benchmark_summary.md)."
+            "Output path for Markdown summary (default: reports/benchmark_summary.md)."
         ),
     )
     sum_parser.add_argument(

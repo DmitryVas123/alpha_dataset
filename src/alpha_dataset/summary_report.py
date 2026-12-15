@@ -196,9 +196,7 @@ def format_summary_markdown(summary: BenchmarkSummary) -> str:
         ]
     )
     if summary.methods_clean is not None:
-        n_spikes = (
-            summary.methods_all.n_activities - summary.methods_clean.n_activities
-        )
+        n_spikes = summary.methods_all.n_activities - summary.methods_clean.n_activities
         all_by_m = {r.method: r for r in summary.methods_all.methods}
         tobler_all = _pct_abs(all_by_m["tobler"].validated_median_abs_error)
         din_all = _pct_abs(all_by_m["din33466"].validated_median_abs_error)

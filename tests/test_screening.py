@@ -67,9 +67,7 @@ def test_screen_bytes_counts_eligible_rejections_and_errors() -> None:
     assert screened.moving_time_s > 2500.0
     assert screened.elapsed_time_s is not None
     assert screened.method_sample is not None
-    assert set(screened.method_sample.reference_moving_s) == set(
-        alpha.SCENARIO_METHODS
-    )
+    assert set(screened.method_sample.reference_moving_s) == set(alpha.SCENARIO_METHODS)
 
 
 def test_cli_status_and_dataset_gates(tmp_path: Path) -> None:

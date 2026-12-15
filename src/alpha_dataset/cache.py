@@ -31,8 +31,7 @@ def _track_to_dict(track: ScreenedTrack) -> dict[str, Any]:
     ref_times: dict[str, float] | None = None
     if track.method_sample is not None:
         ref_times = {
-            str(k): float(v)
-            for k, v in track.method_sample.reference_moving_s.items()
+            str(k): float(v) for k, v in track.method_sample.reference_moving_s.items()
         }
     return {
         "track_index": track.track_index,

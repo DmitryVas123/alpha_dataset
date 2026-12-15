@@ -219,9 +219,7 @@ def format_quality_markdown(summary: DataQualitySummary) -> str:
     if summary.warning_counts:
         lines.extend(["| Warning code | Count | % of tracks |", "|---|---:|---:|"])
         for code, count in summary.warning_counts.items():
-            lines.append(
-                f"| `{code}` | {count} | {_pct(count, summary.tracks_seen)} |"
-            )
+            lines.append(f"| `{code}` | {count} | {_pct(count, summary.tracks_seen)} |")
     else:
         lines.append("_None._")
 

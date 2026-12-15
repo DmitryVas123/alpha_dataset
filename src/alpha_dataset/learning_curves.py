@@ -322,14 +322,9 @@ def evaluate_learning_curves(
         for _ in range(n_trials):
             chosen_idx = rng.choice(n_groups, size=n_train, replace=False)
             train_group_set = {group_ids[int(i)] for i in chosen_idx}
-            train_samples = [
-                s for g in train_group_set for s in by_group[g]
-            ]
+            train_samples = [s for g in train_group_set for s in by_group[g]]
             test_samples = [
-                s
-                for g in group_ids
-                if g not in train_group_set
-                for s in by_group[g]
+                s for g in group_ids if g not in train_group_set for s in by_group[g]
             ]
 
             mfit = alpha.fit_speed_multiplier(train_samples, params=probe_params)
@@ -649,8 +644,7 @@ def format_learning_curves_markdown(report: LearningCurveReport) -> str:
             "",
             *_markdown_curve_table(report.multiplier_curve),
             "",
-            "## Learning curve: `fit_split_speeds` "
-            "(ADR-017, provisional 8-route gate)",
+            "## Learning curve: `fit_split_speeds` (ADR-017, provisional 8-route gate)",
             "",
             *_markdown_curve_table(report.split_curve),
             "",
