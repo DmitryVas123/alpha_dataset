@@ -74,7 +74,13 @@ alpha-dataset learning-curves hikealong --check-thresholds \
 alpha-dataset summary hikealong --md-out reports/benchmark_summary.md \
   --json-out reports/benchmark_summary.json
 
-# 6. Optional: cross-check ALPHA's FIT reader against garmin-fit-sdk (ADR-041)
+# 6. Route groups against the log's trail names (needs the fetch's hikes.csv)
+alpha-dataset repeats hikealong --report-out reports/hikealong_repeats.md
+
+# 7. Generated hikes with known speeds: do the fits recover them? (offline)
+alpha-dataset recovery --report-out reports/synthetic_recovery.md
+
+# 8. Optional: cross-check ALPHA's FIT reader against garmin-fit-sdk (ADR-041)
 pip install -e ".[fit-check]"
 alpha-dataset fit-check data/raw/<fit_dir>
 ```
@@ -91,6 +97,11 @@ individual tracks):
 | [reports/hikealong_methods.md](reports/hikealong_methods.md) | Published method comparison + 95% route-group bootstrap CIs (all vs spike-free) |
 | [reports/hikealong_dem_quality.md](reports/hikealong_dem_quality.md) & [hikealong_dem_methods.md](reports/hikealong_dem_methods.md) | Copernicus DEM GLO-30 (20 m knots) comparison: eliminates Tobler spike blow-up (`75.6%` -> `5.1%` LOO MedAE) |
 | [reports/hikealong_learning_curves.md](reports/hikealong_learning_curves.md) | `fit_speed_multiplier` & `fit_split_speeds` learning curves + `moving_min_speed_m_s` & `min_share` sweeps |
+| [reports/hikealong_repeats.md](reports/hikealong_repeats.md) | `route_groups` against the log's trail names (neutral labels Trail A, B, ...): pair precision and recall, groups per trail |
+| [reports/synthetic_recovery.md](reports/synthetic_recovery.md) | Generated hikes with known DIN factors: how close both fits come to the truth |
+
+Reports on the owner's own tracks (`owner_heldout`) go to `reports/local/`,
+which is git-ignored and never published.
 
 ## Directory layout
 

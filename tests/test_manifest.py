@@ -48,8 +48,8 @@ def test_osm_hiking_is_rejected_and_blocked() -> None:
         require_approved("osm_hiking")
 
 
-def test_owner_allgau_is_approved_local_heldout() -> None:
-    entry = require_approved("owner_allgau")
+def test_owner_heldout_is_approved_local_heldout() -> None:
+    entry = require_approved("owner_heldout")
     assert entry.status is LicenceStatus.APPROVED
     assert entry.timestamps_verified is True
     assert entry.attribution_required is False

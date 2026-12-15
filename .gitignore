@@ -5,6 +5,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/cache/*
 !data/cache/.gitkeep
+# Reports on the owner's own tracks stay local (not published).
+reports/local/
 
 # Every GPX and FIT file is excluded except synthetic test fixtures.
 *.gpx

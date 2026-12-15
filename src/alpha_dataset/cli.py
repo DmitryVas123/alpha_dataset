@@ -22,7 +22,11 @@ from alpha_dataset.fit_check import (
     format_fit_check_text,
     iter_fit_files,
 )
-from alpha_dataset.ingest import fetch_dataset
+from alpha_dataset.ingest import (
+    HIKEALONG_INDEX_NAME,
+    fetch_dataset,
+    parse_hikealong_trails,
+)
 from alpha_dataset.learning_curves import (
     MovingSpeedSensitivityRow,
     OverlapSensitivityRow,
@@ -38,6 +42,8 @@ from alpha_dataset.quality_report import (
     format_quality_text,
     summarize_quality,
 )
+from alpha_dataset.recovery import evaluate_recovery, format_recovery_markdown
+from alpha_dataset.repeats import check_route_groups, format_repeats_markdown
 from alpha_dataset.screening import iter_track_files, screen_bytes
 from alpha_dataset.summary_report import (
     build_benchmark_summary,
@@ -267,6 +273,52 @@ def _cmd_learning_curves(
     return 0
 
 
+def _cmd_repeats(dataset_id: str, data_dir: Path, *, report_out: Path | None) -> int:
+    try:
+        entry = require_approved(dataset_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    target = data_dir / entry.dataset_id
+    index = target / HIKEALONG_INDEX_NAME
+    if entry.dataset_id != "hikealong" or not index.is_file():
+        print(
+            f"error: no trail index for {entry.dataset_id!r} (expected {index}; "
+            "run `alpha-dataset fetch hikealong`)",
+            file=sys.stderr,
+        )
+        return 2
+    trails = parse_hikealong_trails(index.read_text(encoding="utf-8"))
+    report = check_route_groups(
+        iter_track_files(target), {f"{slug}.gpx": t for slug, t in trails.items()}
+    )
+    text = format_repeats_markdown(report, entry.attribution_text)
+    print(text)
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(text, encoding="utf-8")
+        print(f"Report written: {report_out}")
+    return 0
+
+
+def _cmd_recovery(
+    *, seeds: int, n_routes: int, repeats: int, report_out: Path | None
+) -> int:
+    if seeds < 1 or n_routes < 1 or repeats < 1:
+        print("error: --seeds, --routes, and --repeats must be >= 1", file=sys.stderr)
+        return 2
+    report = evaluate_recovery(
+        seeds=tuple(range(seeds)), n_routes=n_routes, repeats=repeats
+    )
+    text = format_recovery_markdown(report)
+    print(text)
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(text, encoding="utf-8")
+        print(f"Report written: {report_out}")
+    return 0
+
+
 def _cmd_fit_check(directory: Path, *, report_out: Path | None) -> int:
     if not directory.is_dir():
         print(f"error: FIT directory not found: {directory}", file=sys.stderr)
@@ -467,6 +519,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Optional path to write an aggregate-only Markdown FIT check report.",
     )
 
+    rep_parser = sub.add_parser(
+        "repeats",
+        help="Route groups against the log's trail names (HikeAlong only).",
+    )
+    rep_parser.add_argument("dataset_id", help="Registered dataset identifier.")
+    rep_parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path("data/raw"),
+        help="Root directory holding local raw datasets (default: data/raw).",
+    )
+    rep_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write the aggregate-only Markdown report.",
+    )
+
+    rec_parser = sub.add_parser(
+        "recovery",
+        help="Generated hikes with known speeds: do the fits recover them?",
+    )
+    rec_parser.add_argument("--seeds", type=int, default=5, help="seeds 0..n-1")
+    rec_parser.add_argument("--routes", type=int, default=12, help="routes per run")
+    rec_parser.add_argument("--repeats", type=int, default=2, help="walks per route")
+    rec_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write the Markdown report.",
+    )
+
     sum_parser = sub.add_parser(
         "summary",
         help="Generate Phase 6 consolidated Markdown + JSON aggregate summary.",
@@ -535,6 +619,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             n_trials=args.trials,
             seed=args.seed,
             check_thresholds=args.check_thresholds,
+            report_out=args.report_out,
+        )
+    if args.command == "repeats":
+        return _cmd_repeats(args.dataset_id, args.data_dir, report_out=args.report_out)
+    if args.command == "recovery":
+        return _cmd_recovery(
+            seeds=args.seeds,
+            n_routes=args.routes,
+            repeats=args.repeats,
             report_out=args.report_out,
         )
     if args.command == "fit-check":

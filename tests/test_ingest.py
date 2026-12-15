@@ -54,3 +54,21 @@ def test_fetch_dataset_blocks_rejected_and_unknown_without_network(
         fetch_dataset("osm_hiking", tmp_path)
     with pytest.raises(ValueError, match="Unknown dataset"):
         fetch_dataset("unknown_dataset", tmp_path)
+
+
+def test_fetch_keeps_the_trail_index_beside_the_tracks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from alpha_dataset import ingest
+
+    csv_bytes = b"date,trail,url\n2024-01-01,loop,https://hikealongtours.com/hikes/2024-01-01/\n"
+
+    def fake_get(url: str, *, timeout_s: float) -> bytes:  # no network in tests
+        return csv_bytes if url == ingest.HIKEALONG_CSV_URL else b"<gpx/>"
+
+    monkeypatch.setattr(ingest, "_http_get_bytes", fake_get)
+    result = fetch_dataset("hikealong", tmp_path)
+    assert result.downloaded == 1
+    target = tmp_path / "hikealong"
+    assert (target / ingest.HIKEALONG_INDEX_NAME).read_bytes() == csv_bytes
+    assert (target / "2024-01-01.gpx").read_bytes() == b"<gpx/>"
