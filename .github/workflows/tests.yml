@@ -1,0 +1,39 @@
+name: tests
+
+# Matches gpx_model's four CI checks (ruff check, ruff format, mypy, pytest).
+# Installs alpha-gpx v0.5.0 from DmitryVas123/gpx_model first.
+# Core tests never use the network and do not require the optional fit-check extra.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install alpha-gpx
+        run: pip install "git+https://github.com/DmitryVas123/gpx_model.git@v0.5.0"
+      - name: Install alpha-dataset
+        run: pip install -e ".[dev]"
+      - name: Ruff
+        run: python -m ruff check .
+      - name: Format
+        run: python -m ruff format --check .
+      - name: Mypy
+        run: python -m mypy
+      - name: Pytest
+        run: python -m pytest -q
