@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-15T09:13:40Z",
+  "generated_at_utc": "2026-12-15T13:40:14Z",
   "alpha_version": "0.5.0",
   "algorithm_version": "0.3.0",
   "dataset_id": "hikealong",
@@ -79,7 +79,7 @@
     "licence": "CC BY 4.0",
     "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
     "source_url": "https://hikealongtours.com/data/",
-    "generated_at_utc": "2026-12-15T09:13:40Z",
+    "generated_at_utc": "2026-12-15T13:40:14Z",
     "alpha_version": "0.5.0",
     "algorithm_version": "0.3.0",
     "subset_label": "all eligible",
@@ -108,7 +108,25 @@
         "fitted_multiplier": 1.628486103024376,
         "validated_folds": 29,
         "validated_median_abs_error": 0.1526602779127456,
-        "validated_max_abs_error": 11.838026864208805
+        "validated_max_abs_error": 11.838026864208805,
+        "published_median_ci": {
+          "low": 0.37444863969426945,
+          "high": 0.45726202192118426,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.37444863969426945,
+          "high": 0.45726202192118426,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 1.3744486396942694,
+          "high": 1.4572620219211843,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       },
       {
         "method": "naismith_langmuir",
@@ -125,7 +143,25 @@
         "fitted_multiplier": 1.1914453770140745,
         "validated_folds": 29,
         "validated_median_abs_error": 0.1284005001999502,
-        "validated_max_abs_error": 6.693297675016319
+        "validated_max_abs_error": 6.693297675016319,
+        "published_median_ci": {
+          "low": 0.042255286512756784,
+          "high": 0.10049734605771277,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.04851863762385052,
+          "high": 0.10212254639794072,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 1.0422552865127568,
+          "high": 1.1004973460577128,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       },
       {
         "method": "tobler",
@@ -142,7 +178,25 @@
         "fitted_multiplier": 4.052992992631696,
         "validated_folds": 29,
         "validated_median_abs_error": 0.7564422966158562,
-        "validated_max_abs_error": 2.9604392442266892e+16
+        "validated_max_abs_error": 2.9604392442266892e+16,
+        "published_median_ci": {
+          "low": -0.041006036756025495,
+          "high": 0.012359534305434572,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.04433179279195331,
+          "high": 0.075729468790667,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 0.9589939632439745,
+          "high": 1.0123595343054346,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       },
       {
         "method": "swiss",
@@ -159,7 +213,25 @@
         "fitted_multiplier": 1.691910497539098,
         "validated_folds": 29,
         "validated_median_abs_error": 0.12794037038183992,
-        "validated_max_abs_error": 7.976726601227341
+        "validated_max_abs_error": 7.976726601227341,
+        "published_median_ci": {
+          "low": 0.4667848281066782,
+          "high": 0.5789270302141489,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.4667848281066782,
+          "high": 0.5789270302141489,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 1.4667848281066782,
+          "high": 1.578927030214149,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       }
     ],
     "stratified": [
@@ -324,7 +396,7 @@
     "licence": "CC BY 4.0",
     "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
     "source_url": "https://hikealongtours.com/data/",
-    "generated_at_utc": "2026-12-15T09:13:40Z",
+    "generated_at_utc": "2026-12-15T13:40:14Z",
     "alpha_version": "0.5.0",
     "algorithm_version": "0.3.0",
     "subset_label": "clean (excluding ELEVATION_SPIKE_DETECTED)",
@@ -355,7 +427,25 @@
         "fitted_multiplier": 1.3934907750082928,
         "validated_folds": 29,
         "validated_median_abs_error": 0.044206623781529175,
-        "validated_max_abs_error": 1.7150789999386156
+        "validated_max_abs_error": 1.7150789999386156,
+        "published_median_ci": {
+          "low": 0.3580688246223088,
+          "high": 0.4252247891814481,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.3580688246223088,
+          "high": 0.4252247891814481,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 1.3580688246223087,
+          "high": 1.4252247891814482,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       },
       {
         "method": "naismith_langmuir",
@@ -372,7 +462,25 @@
         "fitted_multiplier": 1.0532277697259933,
         "validated_folds": 29,
         "validated_median_abs_error": 0.04675084377729288,
-        "validated_max_abs_error": 1.7616141567060657
+        "validated_max_abs_error": 1.7616141567060657,
+        "published_median_ci": {
+          "low": 0.030596995550414174,
+          "high": 0.06315967403427392,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.04406077840912337,
+          "high": 0.06577993669830773,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 1.0305969955504142,
+          "high": 1.063159674034274,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       },
       {
         "method": "tobler",
@@ -389,7 +497,25 @@
         "fitted_multiplier": 0.9758071617554489,
         "validated_folds": 29,
         "validated_median_abs_error": 0.04564946817098092,
-        "validated_max_abs_error": 1.7843011609775883
+        "validated_max_abs_error": 1.7843011609775883,
+        "published_median_ci": {
+          "low": -0.047481969015989334,
+          "high": -0.013712502170065477,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.03972095319778601,
+          "high": 0.06274945223960693,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 0.9525180309840107,
+          "high": 0.9862874978299345,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       },
       {
         "method": "swiss",
@@ -406,7 +532,25 @@
         "fitted_multiplier": 1.4804173547513038,
         "validated_folds": 29,
         "validated_median_abs_error": 0.04970005768362562,
-        "validated_max_abs_error": 1.6714388813523122
+        "validated_max_abs_error": 1.6714388813523122,
+        "published_median_ci": {
+          "low": 0.4420663627076369,
+          "high": 0.5459510542384554,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "published_medae_ci": {
+          "low": 0.4420663627076369,
+          "high": 0.5459510542384554,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        },
+        "multiplier_ci": {
+          "low": 1.4420663627076369,
+          "high": 1.5459510542384554,
+          "n_resamples": 1000,
+          "confidence": 0.95
+        }
       }
     ],
     "stratified": [
@@ -554,7 +698,7 @@
     "licence": "CC BY 4.0",
     "attribution_text": "HikeAlong (2026). HikeAlong hiking log [data set]. https://hikealongtours.com/data/. Licensed CC BY 4.0.",
     "source_url": "https://hikealongtours.com/data/",
-    "generated_at_utc": "2026-12-15T09:13:40Z",
+    "generated_at_utc": "2026-12-15T13:40:14Z",
     "alpha_version": "0.5.0",
     "algorithm_version": "0.3.0",
     "subset_label": "clean (excluding ELEVATION_SPIKE_DETECTED)",
