@@ -36,6 +36,7 @@ def _track_to_dict(track: ScreenedTrack) -> dict[str, Any]:
         }
     return {
         "track_index": track.track_index,
+        "group": track.sample.group,
         "point_count": track.point_count,
         "distance_m": track.distance_m,
         "ascent_m": track.ascent_m,
@@ -50,13 +51,14 @@ def _track_to_dict(track: ScreenedTrack) -> dict[str, Any]:
 
 def _track_from_dict(item: dict[str, Any]) -> ScreenedTrack:
     track_index = int(item["track_index"])
+    group = int(item.get("group", track_index))
     distance_m = float(item["distance_m"])
     ascent_m = float(item["ascent_m"])
     descent_m = float(item["descent_m"])
     moving_time_s = float(item["moving_time_s"])
     sample = alpha.ActivitySample(
         track_id=track_index,
-        group=track_index,
+        group=group,
         name=None,
         started_at_utc=None,
         distance_m=distance_m,
@@ -121,6 +123,7 @@ def save_screening_cache(
         "rejection_reasons": report.rejection_reasons,
         "warning_counts": report.warning_counts,
         "elapsed_seconds": round(report.elapsed_seconds, 4),
+        "route_grouped": report.route_grouped,
         "eligible_count": len(report.eligible),
         "eligible": [_track_to_dict(t) for t in report.eligible],
     }
@@ -153,6 +156,7 @@ def load_screening_cache(dataset_id: str, cache_dir: Path) -> CachedScreening:
         warning_counts={str(k): int(v) for k, v in payload["warning_counts"].items()},
         eligible=tuple(_track_from_dict(item) for item in payload["eligible"]),
         elapsed_seconds=float(payload.get("elapsed_seconds", 0.0)),
+        route_grouped=bool(payload.get("route_grouped", False)),
     )
     return CachedScreening(
         dataset_id=str(payload["dataset_id"]),

@@ -39,20 +39,29 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
 - Verified memory and runtime scaling on 2,000 streamed synthetic GPX files
   (no database): 33.79 s (59.2 files/s), 3.66 MiB peak memory, 978 KiB JSON cache.
 
-## Phase 3 --- Duration method benchmark across hikers (next)
+## Phase 3 --- Duration method benchmark across hikers (complete on `hikealong`)
 
-- Compare all four published methods (`din33466`, `naismith_langmuir`, `tobler`,
-  `swiss`) via `alpha.library.method_inputs`, `method_reference_times`, and
-  `compare_methods`.
-- Measure:
-  - As-published relative error (`method / recorded - 1`): median, IQR, 5th--95th
-    percentiles, stratified by distance, ascent, and average gradient.
-  - Per-hiker / per-collection error after fitting a single speed multiplier
-    (route-grouped leave-one-out validation).
-- Compare against ALPHA's existing findings (ADR-046: owner's 5 routes and
-  14 synthetic routes).
+- Added `benchmarks.py` and `alpha-dataset benchmark` comparing all four published
+  methods (`din33466`, `naismith_langmuir`, `tobler`, `swiss`) via
+  `alpha.library.compare_methods`, with opt-in `--group-routes` caching in
+  `screening.py` / `cache.py`.
+- Generated [reports/hikealong_methods.md](reports/hikealong_methods.md)
+  (131 activities / 29 route groups via `alpha.library.route_groups`):
+  - **Clean subset (106 tracks, excluding 25 `ELEVATION_SPIKE_DETECTED`):**
+    as-published median error `+39.0%` (DIN) / `+4.6%` (N--L) / `-3.3%` (Tobler) /
+    `+48.8%` (Swiss); route-grouped LOO MedAE after fitting one multiplier:
+    `4.4%` / `4.7%` / `4.6%` / `5.0%` (all four within 0.6 pp, closely matching
+    ADR-046's owner baseline of `3% / 4% / 3% / 5%`).
+  - **All eligible (131 tracks, including elevation spikes):** `tobler`'s
+    exponential slope term explodes on spiked profiles (LOO MedAE `75.6%`), while
+    `din33466` / `naismith_langmuir` / `swiss` degrade to `12.8%--15.3%` LOO MedAE
+    --- highlighting `ELEVATION_SPIKE_DETECTED` as a key exclusion candidate for
+    personal fits.
+- Note: Multi-hiker cross-person benchmarking can be run with the same pipeline
+  once a cleanly licensed multi-hiker collection is approved (since `hikr_kaggle`
+  was rejected in Phase 1).
 
-## Phase 4 --- Personal fit learning curves and repeated routes
+## Phase 4 --- Personal fit learning curves and repeated routes (next)
 
 - On single-hiker collections with repeated trails (candidate: HikeAlong):
   - Group repeated routes with `alpha.library.route_groups` (ADR-032) and evaluate
