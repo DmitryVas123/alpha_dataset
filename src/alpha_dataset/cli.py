@@ -15,6 +15,12 @@ from alpha_dataset.benchmarks import (
     format_benchmark_text,
 )
 from alpha_dataset.cache import load_screening_cache, save_screening_cache
+from alpha_dataset.fit_check import (
+    cross_check_fit_files,
+    format_fit_check_markdown,
+    format_fit_check_text,
+    iter_fit_files,
+)
 from alpha_dataset.ingest import fetch_dataset
 from alpha_dataset.learning_curves import (
     MovingSpeedSensitivityRow,
@@ -32,6 +38,11 @@ from alpha_dataset.quality_report import (
     summarize_quality,
 )
 from alpha_dataset.screening import iter_track_files, screen_bytes
+from alpha_dataset.summary_report import (
+    build_benchmark_summary,
+    format_summary_markdown,
+    write_summary_json,
+)
 
 
 def _cmd_status() -> int:
@@ -246,6 +257,59 @@ def _cmd_learning_curves(
     return 0
 
 
+def _cmd_fit_check(directory: Path, *, report_out: Path | None) -> int:
+    if not directory.is_dir():
+        print(f"error: FIT directory not found: {directory}", file=sys.stderr)
+        return 2
+
+    summary = cross_check_fit_files(iter_fit_files(directory))
+    print(format_fit_check_text(summary))
+
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(format_fit_check_markdown(summary), encoding="utf-8")
+        print(f"\nReport written: {report_out}")
+
+    return 0 if summary.mismatch_count == 0 and summary.alpha_error_count == 0 else 1
+
+
+def _cmd_summary(
+    dataset_id: str,
+    cache_dir: Path,
+    *,
+    n_trials: int,
+    seed: int,
+    md_out: Path,
+    json_out: Path,
+) -> int:
+    try:
+        entry = require_approved(dataset_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        cached = load_screening_cache(entry.dataset_id, cache_dir)
+    except FileNotFoundError:
+        print(
+            f"error: screening cache not found for {entry.dataset_id!r} in "
+            f"{cache_dir}. Run `alpha-dataset screen {entry.dataset_id} "
+            "--group-routes` first.",
+            file=sys.stderr,
+        )
+        return 2
+
+    summary = build_benchmark_summary(
+        cached, entry, n_trials=n_trials, seed=seed
+    )
+    md_out.parent.mkdir(parents=True, exist_ok=True)
+    md_out.write_text(format_summary_markdown(summary), encoding="utf-8")
+    write_summary_json(summary, json_out)
+    print(f"Markdown summary written: {md_out}")
+    print(f"JSON summary written:     {json_out}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="alpha-dataset",
@@ -367,6 +431,61 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Optional path to write an aggregate-only Markdown Phase 4 report.",
     )
 
+    fit_parser = sub.add_parser(
+        "fit-check",
+        help="Cross-check ALPHA's FIT reader against garmin-fit-sdk (ADR-041).",
+    )
+    fit_parser.add_argument(
+        "directory",
+        type=Path,
+        help="Local directory containing .fit / .fit.gz files to cross-check.",
+    )
+    fit_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write an aggregate-only Markdown FIT check report.",
+    )
+
+    sum_parser = sub.add_parser(
+        "summary",
+        help="Generate Phase 6 consolidated Markdown + JSON aggregate summary.",
+    )
+    sum_parser.add_argument("dataset_id", help="Registered dataset identifier.")
+    sum_parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=Path("data/cache"),
+        help="Directory holding local summary caches (default: data/cache).",
+    )
+    sum_parser.add_argument(
+        "--trials",
+        type=int,
+        default=50,
+        help="Monte Carlo trials per n for learning curves (default: 50).",
+    )
+    sum_parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Deterministic RNG seed (default: 42).",
+    )
+    sum_parser.add_argument(
+        "--md-out",
+        type=Path,
+        default=Path("reports/benchmark_summary.md"),
+        help=(
+            "Output path for Markdown summary "
+            "(default: reports/benchmark_summary.md)."
+        ),
+    )
+    sum_parser.add_argument(
+        "--json-out",
+        type=Path,
+        default=Path("reports/benchmark_summary.json"),
+        help="Output path for JSON summary (default: reports/benchmark_summary.json).",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "status":
         return _cmd_status()
@@ -396,6 +515,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             seed=args.seed,
             check_thresholds=args.check_thresholds,
             report_out=args.report_out,
+        )
+    if args.command == "fit-check":
+        return _cmd_fit_check(args.directory, report_out=args.report_out)
+    if args.command == "summary":
+        return _cmd_summary(
+            args.dataset_id,
+            args.cache_dir,
+            n_trials=args.trials,
+            seed=args.seed,
+            md_out=args.md_out,
+            json_out=args.json_out,
         )
     return 2
 
