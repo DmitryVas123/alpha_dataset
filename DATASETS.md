@@ -146,3 +146,48 @@ Rule (from `gpx_model/Project_Backlog.md` and ADR-045):
         (ambiguous/conflicting; no clear current primary statement found).
   - [x] Decide `approved` or `rejected` based on verified rights (**`rejected`**).
 - **Attribution:** _N/A (rejected)_
+
+---
+
+## 5. `owner_allgau` --- Owner's Allgäu Tours (Local Held-Out Set)
+
+- **Status:** `approved` (local-only; never committed)
+- **Registered:** 2026-12-15
+- **Source:** Local user-recorded `.gpx` / `.fit` files placed in
+  `data/raw/owner_allgau/` (git-ignored).
+- **Purpose:** Held-out real-world test set (not tuned on during ALPHA's
+  development) to evaluate duration methods and DEM elevation on alpine terrain.
+- **Rights & licence:** First-party recordings owned by the repository author;
+  no third-party redistribution. Raw tracks stay strictly local in `data/raw/`;
+  any committed report contains aggregate statistics only.
+- **Usage:**
+  ```bash
+  # Place local .gpx / .fit files into data/raw/owner_allgau/ (git-ignored)
+  alpha-dataset screen owner_allgau --group-routes
+  alpha-dataset benchmark owner_allgau --report-out reports/owner_allgau_methods.md
+  # Optional DEM comparison:
+  alpha-dataset screen owner_allgau --elevation dem --group-routes --cache-dir data/cache/dem_run
+  alpha-dataset benchmark owner_allgau --cache-dir data/cache/dem_run --report-out reports/owner_allgau_dem_methods.md
+  ```
+- **Attribution:** _First-party local held-out set (no external attribution required)._
+
+---
+
+## Consented Donor Tracks & Scouting Notes (2026-12-15)
+
+### Adding donated hiker tracks (written consent)
+To benchmark tracks donated by other hikers without committing any personal data:
+1. Obtain written consent confirming permission to run local aggregate duration
+   benchmarks and publish **aggregate-only** statistics (zero coordinates, dates,
+   file names, or individual track records).
+2. Add a `donated_<id>` entry to `manifest.py` and this file with consent date
+   and status `approved`.
+3. Place the raw `.gpx` / `.fit` files only in `data/raw/donated_<id>/`
+   (git-ignored) and run `alpha-dataset screen` + `alpha-dataset benchmark`.
+
+### Other public sources checked and ruled out for duration benchmarks
+- **PCTA GPX Data (CC BY 4.0), Acadia National Park KML (Zenodo), Hong Kong
+  Trails GPX (GitHub), Busan Trails GPX (GitHub):** geometry-only trail lines
+  without per-point recording timestamps (cannot measure moving time).
+- **viewmygpx.com sample GPX files (CC0):** explicitly synthetic routes rather
+  than real recorded hikes.
