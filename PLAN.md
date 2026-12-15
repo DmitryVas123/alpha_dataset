@@ -39,29 +39,48 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
 - Verified memory and runtime scaling on 2,000 streamed synthetic GPX files
   (no database): 33.79 s (59.2 files/s), 3.66 MiB peak memory, 978 KiB JSON cache.
 
-## Phase 3 --- Duration method benchmark across hikers (next)
+## Phase 3 --- Duration method benchmark across hikers (complete on `hikealong`)
 
-- Compare all four published methods (`din33466`, `naismith_langmuir`, `tobler`,
-  `swiss`) via `alpha.library.method_inputs`, `method_reference_times`, and
-  `compare_methods`.
-- Measure:
-  - As-published relative error (`method / recorded - 1`): median, IQR, 5th--95th
-    percentiles, stratified by distance, ascent, and average gradient.
-  - Per-hiker / per-collection error after fitting a single speed multiplier
-    (route-grouped leave-one-out validation).
-- Compare against ALPHA's existing findings (ADR-046: owner's 5 routes and
-  14 synthetic routes).
+- Added `benchmarks.py` and `alpha-dataset benchmark` comparing all four published
+  methods (`din33466`, `naismith_langmuir`, `tobler`, `swiss`) via
+  `alpha.library.compare_methods`, with opt-in `--group-routes` caching in
+  `screening.py` / `cache.py`.
+- Generated [reports/hikealong_methods.md](reports/hikealong_methods.md)
+  (131 activities / 29 route groups via `alpha.library.route_groups`):
+  - **Clean subset (106 tracks, excluding 25 `ELEVATION_SPIKE_DETECTED`):**
+    as-published median error `+39.0%` (DIN) / `+4.6%` (N--L) / `-3.3%` (Tobler) /
+    `+48.8%` (Swiss); route-grouped LOO MedAE after fitting one multiplier:
+    `4.4%` / `4.7%` / `4.6%` / `5.0%` (all four within 0.6 pp, closely matching
+    ADR-046's owner baseline of `3% / 4% / 3% / 5%`).
+  - **All eligible (131 tracks, including elevation spikes):** `tobler`'s
+    exponential slope term explodes on spiked profiles (LOO MedAE `75.6%`), while
+    `din33466` / `naismith_langmuir` / `swiss` degrade to `12.8%--15.3%` LOO MedAE
+    --- highlighting `ELEVATION_SPIKE_DETECTED` as a key exclusion candidate for
+    personal fits.
+- Note: Multi-hiker cross-person benchmarking can be run with the same pipeline
+  once a cleanly licensed multi-hiker collection is approved (since `hikr_kaggle`
+  was rejected in Phase 1).
 
-## Phase 4 --- Personal fit learning curves and repeated routes
+## Phase 4 --- Personal fit learning curves and repeated routes (complete on `hikealong`)
 
-- On single-hiker collections with repeated trails (candidate: HikeAlong):
-  - Group repeated routes with `alpha.library.route_groups` (ADR-032) and evaluate
-    how route-grouped validation behaves on real repeats.
-  - Learning curves for `fit_speed_multiplier` (ADR-016, 5-route gate) and
-    `fit_split_speeds` (ADR-017, 8-route gate): out-of-sample error vs number of
-    training routes $n = 3, 5, 8, 12, \dots$.
-  - Check whether provisional thresholds (5/8-route gates, moving speed 0.3 m/s,
-    same-line 0.8 overlap) hold on real watch data.
+- Added `learning_curves.py` and `alpha-dataset learning-curves` evaluating
+  `alpha.library.route_groups` (ADR-032), `fit_speed_multiplier` (ADR-016), and
+  `fit_split_speeds` (ADR-017) with route-grouped train/test splits and
+  provisional-threshold sweeps (`--check-thresholds`).
+- Generated [reports/hikealong_learning_curves.md](reports/hikealong_learning_curves.md)
+  (106 clean tracks, 29 route groups, 50 Monte Carlo trials per $n$):
+  - **Route-grouped vs ungrouped LOO:** `fit_speed_multiplier` `4.4%` vs `4.4%`;
+    `fit_split_speeds` `4.8%` (route-grouped) vs `4.4%` (leaky ungrouped).
+  - **5-route gate (`fit_speed_multiplier`):** 100% fit rate at $n \ge 3$; OOS
+    MedAE `5.1%` (P90 `7.8%`) at $n=3$ -> `5.0%` (P90 `7.3%`) at $n=5$ -> `4.1%`
+    at $n=24$.
+  - **8-route gate (`fit_split_speeds`):** Fit rate rises from `50%` ($n=3$, P90
+    `11.4%`) and `60%` ($n=5$) to `84%` at $n=8$ (`4.9%` OOS MedAE) and `100%`
+    at $n=24$ (`4.3%`), validating the 8-route gate.
+  - **Provisional thresholds:** `moving_min_speed_m_s` (`0.2--0.5 m/s`) yields
+    `4.3%--4.9%` LOO MedAE (`0.3 m/s` = `4.4%`); `RouteGroupParams.min_share`
+    (`0.7 / 0.8 / 0.9`) shifts group count (`19 / 29 / 47`) while LOO MedAE
+    remains stable (`4.4%--4.7%`).
 
 ## Phase 5 --- Independent FIT reader verification (optional)
 

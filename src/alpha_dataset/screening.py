@@ -52,6 +52,56 @@ class ScreeningReport:
     warning_counts: dict[str, int]
     eligible: tuple[ScreenedTrack, ...]
     elapsed_seconds: float = 0.0
+    route_grouped: bool = False
+
+
+def _apply_route_groups(
+    eligible: list[ScreenedTrack],
+    tracks_for_grouping: list[tuple[int, alpha.Track]],
+    params: alpha.RouteGroupParams | None,
+) -> list[ScreenedTrack]:
+    """Assign coordinate-free integer group IDs via ``alpha.route_groups``."""
+    groups = alpha.route_groups(tracks_for_grouping, params=params)
+    group_by_track: dict[int, int] = {}
+    for group_id, route_group in enumerate(groups, start=1):
+        for member in route_group.members:
+            group_by_track[member.track_id] = group_id
+
+    regrouped: list[ScreenedTrack] = []
+    for item in eligible:
+        assigned = group_by_track.get(item.track_index, item.track_index)
+        new_sample = alpha.ActivitySample(
+            track_id=item.sample.track_id,
+            group=assigned,
+            name=item.sample.name,
+            started_at_utc=item.sample.started_at_utc,
+            distance_m=item.sample.distance_m,
+            ascent_m=item.sample.ascent_m,
+            descent_m=item.sample.descent_m,
+            moving_time_s=item.sample.moving_time_s,
+            effort=item.sample.effort,
+        )
+        new_method_sample = (
+            alpha.MethodSample(new_sample, item.method_sample.reference_moving_s)
+            if item.method_sample is not None
+            else None
+        )
+        regrouped.append(
+            ScreenedTrack(
+                track_index=item.track_index,
+                point_count=item.point_count,
+                distance_m=item.distance_m,
+                ascent_m=item.ascent_m,
+                descent_m=item.descent_m,
+                moving_time_s=item.moving_time_s,
+                elapsed_time_s=item.elapsed_time_s,
+                stopped_time_s=item.stopped_time_s,
+                warning_codes=item.warning_codes,
+                sample=new_sample,
+                method_sample=new_method_sample,
+            )
+        )
+    return regrouped
 
 
 def screen_bytes(
@@ -59,17 +109,21 @@ def screen_bytes(
     *,
     analysis_params: alpha.AnalysisParams | None = None,
     baseline_params: alpha.BaselineParams | None = None,
+    group_routes: bool = False,
+    route_group_params: alpha.RouteGroupParams | None = None,
 ) -> ScreeningReport:
     """Screen ``(file_name, raw_bytes)`` pairs using ``alpha.library``.
 
     Each track gets a sequential integer id and its own group by default;
-    caller-side route grouping can regroup eligible tracks afterwards.
+    pass ``group_routes=True`` to assign repeat-route group IDs via
+    ``alpha.route_groups`` before discarding coordinates.
     """
     t0 = time.perf_counter()
     read_errors: Counter[str] = Counter()
     rejection_reasons: Counter[str] = Counter()
     warning_counts: Counter[str] = Counter()
     eligible: list[ScreenedTrack] = []
+    tracks_for_grouping: list[tuple[int, alpha.Track]] = []
 
     files_seen = 0
     tracks_seen = 0
@@ -144,7 +198,14 @@ def screen_bytes(
                     method_sample=method_sample,
                 )
             )
+            if group_routes:
+                tracks_for_grouping.append((next_id, track))
             next_id += 1
+
+    if group_routes and tracks_for_grouping:
+        eligible = _apply_route_groups(
+            eligible, tracks_for_grouping, route_group_params
+        )
 
     return ScreeningReport(
         alpha_version=alpha.__version__,
@@ -158,6 +219,7 @@ def screen_bytes(
         warning_counts=dict(sorted(warning_counts.items())),
         eligible=tuple(eligible),
         elapsed_seconds=time.perf_counter() - t0,
+        route_grouped=group_routes,
     )
 
 

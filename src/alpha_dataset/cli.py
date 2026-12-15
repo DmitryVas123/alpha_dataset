@@ -7,8 +7,24 @@ from pathlib import Path
 
 from alpha_dataset import __version__
 from alpha_dataset.alpha_api import alpha
-from alpha_dataset.cache import save_screening_cache
+from alpha_dataset.benchmarks import (
+    ELEVATION_SPIKE_WARNING,
+    benchmark_methods,
+    exclude_warning,
+    format_benchmark_markdown,
+    format_benchmark_text,
+)
+from alpha_dataset.cache import load_screening_cache, save_screening_cache
 from alpha_dataset.ingest import fetch_dataset
+from alpha_dataset.learning_curves import (
+    MovingSpeedSensitivityRow,
+    OverlapSensitivityRow,
+    evaluate_learning_curves,
+    format_learning_curves_markdown,
+    format_learning_curves_text,
+    sweep_moving_speed_threshold,
+    sweep_overlap_threshold,
+)
 from alpha_dataset.manifest import CANDIDATE_DATASETS, require_approved
 from alpha_dataset.quality_report import (
     format_quality_markdown,
@@ -57,6 +73,7 @@ def _cmd_screen(
     cache_dir: Path,
     *,
     write_cache: bool,
+    group_routes: bool,
     report_out: Path | None,
 ) -> int:
     try:
@@ -70,9 +87,12 @@ def _cmd_screen(
         print(f"error: dataset directory not found: {target}", file=sys.stderr)
         return 2
 
-    report = screen_bytes(iter_track_files(target))
+    report = screen_bytes(iter_track_files(target), group_routes=group_routes)
     summary = summarize_quality(report, entry)
     print(format_quality_text(summary))
+    if group_routes:
+        distinct_groups = len({t.sample.group for t in report.eligible})
+        print(f"Distinct route groups:      {distinct_groups}")
 
     if write_cache:
         cache_file = save_screening_cache(
@@ -87,6 +107,141 @@ def _cmd_screen(
         report_out.parent.mkdir(parents=True, exist_ok=True)
         report_out.write_text(format_quality_markdown(summary), encoding="utf-8")
         print(f"Report written:             {report_out}")
+
+    return 0
+
+
+def _cmd_benchmark(
+    dataset_id: str,
+    cache_dir: Path,
+    *,
+    report_out: Path | None,
+) -> int:
+    try:
+        entry = require_approved(dataset_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        cached = load_screening_cache(entry.dataset_id, cache_dir)
+    except FileNotFoundError:
+        print(
+            f"error: screening cache not found for {entry.dataset_id!r} in "
+            f"{cache_dir}. Run `alpha-dataset screen {entry.dataset_id}` first.",
+            file=sys.stderr,
+        )
+        return 2
+
+    all_tracks = cached.report.eligible
+    report = benchmark_methods(
+        all_tracks,
+        entry,
+        subset_label="all eligible",
+        route_grouped=cached.report.route_grouped,
+    )
+    print(format_benchmark_text(report))
+
+    clean_tracks = exclude_warning(all_tracks, ELEVATION_SPIKE_WARNING)
+    clean_report = (
+        benchmark_methods(
+            clean_tracks,
+            entry,
+            subset_label=f"clean (excluding {ELEVATION_SPIKE_WARNING})",
+            route_grouped=cached.report.route_grouped,
+            generated_at_utc=report.generated_at_utc,
+        )
+        if len(clean_tracks) != len(all_tracks)
+        else None
+    )
+    if clean_report is not None:
+        print()
+        print(format_benchmark_text(clean_report))
+
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(
+            format_benchmark_markdown(report, clean_report=clean_report),
+            encoding="utf-8",
+        )
+        print(f"\nReport written: {report_out}")
+
+    return 0
+
+
+def _cmd_learning_curves(
+    dataset_id: str,
+    cache_dir: Path,
+    data_dir: Path,
+    *,
+    n_trials: int,
+    seed: int,
+    check_thresholds: bool,
+    report_out: Path | None,
+) -> int:
+    try:
+        entry = require_approved(dataset_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        cached = load_screening_cache(entry.dataset_id, cache_dir)
+    except FileNotFoundError:
+        print(
+            f"error: screening cache not found for {entry.dataset_id!r} in "
+            f"{cache_dir}. Run `alpha-dataset screen {entry.dataset_id} "
+            "--group-routes` first.",
+            file=sys.stderr,
+        )
+        return 2
+
+    all_tracks = cached.report.eligible
+    clean_tracks = exclude_warning(all_tracks, ELEVATION_SPIKE_WARNING)
+    target_tracks = clean_tracks if clean_tracks else all_tracks
+    subset_label = (
+        f"clean (excluding {ELEVATION_SPIKE_WARNING})"
+        if len(clean_tracks) != len(all_tracks) and clean_tracks
+        else "all eligible"
+    )
+
+    moving_rows: tuple[MovingSpeedSensitivityRow, ...] = ()
+    overlap_rows: tuple[OverlapSensitivityRow, ...] = ()
+    if check_thresholds:
+        raw_target = data_dir / entry.dataset_id
+        if not raw_target.is_dir():
+            print(
+                f"error: dataset directory not found for threshold checks: "
+                f"{raw_target}",
+                file=sys.stderr,
+            )
+            return 2
+        raw_items = list(iter_track_files(raw_target))
+        group_map = {t.track_index: t.sample.group for t in all_tracks}
+        moving_rows = sweep_moving_speed_threshold(
+            raw_items, group_by_index=group_map
+        )
+        overlap_rows = sweep_overlap_threshold(
+            raw_items, clean_tracks=target_tracks
+        )
+
+    report = evaluate_learning_curves(
+        target_tracks,
+        entry,
+        subset_label=subset_label,
+        n_trials=n_trials,
+        seed=seed,
+        moving_speed_sensitivity=moving_rows,
+        overlap_sensitivity=overlap_rows,
+    )
+    print(format_learning_curves_text(report))
+
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(
+            format_learning_curves_markdown(report), encoding="utf-8"
+        )
+        print(f"\nReport written: {report_out}")
 
     return 0
 
@@ -139,10 +294,77 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Do not write a local summary cache JSON file.",
     )
     screen_parser.add_argument(
+        "--group-routes",
+        action="store_true",
+        help="Assign repeat-route group IDs via alpha.library.route_groups.",
+    )
+    screen_parser.add_argument(
         "--report-out",
         type=Path,
         default=None,
         help="Optional path to write an aggregate-only Markdown quality report.",
+    )
+
+    bench_parser = sub.add_parser(
+        "benchmark",
+        help="Run Phase 3 duration method benchmark on a cached approved dataset.",
+    )
+    bench_parser.add_argument("dataset_id", help="Registered dataset identifier.")
+    bench_parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=Path("data/cache"),
+        help="Directory holding local summary caches (default: data/cache).",
+    )
+    bench_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write an aggregate-only Markdown benchmark report.",
+    )
+
+    lc_parser = sub.add_parser(
+        "learning-curves",
+        help="Run Phase 4 personal-fit learning curves and threshold checks.",
+    )
+    lc_parser.add_argument("dataset_id", help="Registered dataset identifier.")
+    lc_parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=Path("data/cache"),
+        help="Directory holding local summary caches (default: data/cache).",
+    )
+    lc_parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path("data/raw"),
+        help="Root directory holding local raw datasets for --check-thresholds.",
+    )
+    lc_parser.add_argument(
+        "--trials",
+        type=int,
+        default=50,
+        help="Number of random route-grouped train/test splits per n (default: 50).",
+    )
+    lc_parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Deterministic RNG seed (default: 42).",
+    )
+    lc_parser.add_argument(
+        "--check-thresholds",
+        action="store_true",
+        help=(
+            "Also sweep moving_min_speed_m_s and RouteGroupParams.min_share "
+            "on raw tracks."
+        ),
+    )
+    lc_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write an aggregate-only Markdown Phase 4 report.",
     )
 
     args = parser.parse_args(argv)
@@ -156,6 +378,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.data_dir,
             args.cache_dir,
             write_cache=not args.no_cache,
+            group_routes=args.group_routes,
+            report_out=args.report_out,
+        )
+    if args.command == "benchmark":
+        return _cmd_benchmark(
+            args.dataset_id,
+            args.cache_dir,
+            report_out=args.report_out,
+        )
+    if args.command == "learning-curves":
+        return _cmd_learning_curves(
+            args.dataset_id,
+            args.cache_dir,
+            args.data_dir,
+            n_trials=args.trials,
+            seed=args.seed,
+            check_thresholds=args.check_thresholds,
             report_out=args.report_out,
         )
     return 2
