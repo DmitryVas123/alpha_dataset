@@ -14,6 +14,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
@@ -103,7 +104,7 @@ def _download_one(
         if exc.code == 404:
             return "not_found"
         return "failed"
-    except (URLError, TimeoutError, OSError):
+    except (URLError, HTTPException, TimeoutError, OSError):
         return "failed"
     if raw[:2] == b"\x1f\x8b":
         with contextlib.suppress(OSError):
