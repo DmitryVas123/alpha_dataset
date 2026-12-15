@@ -15,6 +15,7 @@ from alpha_dataset.benchmarks import (
     format_benchmark_text,
 )
 from alpha_dataset.cache import load_screening_cache, save_screening_cache
+from alpha_dataset.dem import DemTileSampler
 from alpha_dataset.fit_check import (
     cross_check_fit_files,
     format_fit_check_markdown,
@@ -90,6 +91,8 @@ def _cmd_screen(
     *,
     write_cache: bool,
     group_routes: bool,
+    elevation: str,
+    dem_cache_dir: Path,
     report_out: Path | None,
 ) -> int:
     try:
@@ -103,7 +106,15 @@ def _cmd_screen(
         print(f"error: dataset directory not found: {target}", file=sys.stderr)
         return 2
 
-    report = screen_bytes(iter_track_files(target), group_routes=group_routes)
+    if elevation == "dem":
+        with DemTileSampler(dem_cache_dir) as sampler:
+            report = screen_bytes(
+                iter_track_files(target),
+                group_routes=group_routes,
+                elevation_replacer=sampler.replace_track_elevation,
+            )
+    else:
+        report = screen_bytes(iter_track_files(target), group_routes=group_routes)
     summary = summarize_quality(report, entry)
     print(format_quality_text(summary))
     if group_routes:
@@ -360,6 +371,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Assign repeat-route group IDs via alpha.library.route_groups.",
     )
     screen_parser.add_argument(
+        "--elevation",
+        choices=("recorded", "dem"),
+        default="recorded",
+        help="Elevation series to analyse: recorded GPS/baro or Copernicus DEM GLO-30.",
+    )
+    screen_parser.add_argument(
+        "--dem-cache-dir",
+        type=Path,
+        default=Path("data/cache/dem/cop30"),
+        help="Local cache directory for Copernicus DEM GLO-30 tiles.",
+    )
+    screen_parser.add_argument(
         "--report-out",
         type=Path,
         default=None,
@@ -494,6 +517,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.cache_dir,
             write_cache=not args.no_cache,
             group_routes=args.group_routes,
+            elevation=args.elevation,
+            dem_cache_dir=args.dem_cache_dir,
             report_out=args.report_out,
         )
     if args.command == "benchmark":
