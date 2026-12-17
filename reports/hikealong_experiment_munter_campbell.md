@@ -15,6 +15,13 @@ Contains zero coordinates, track names, hike dates, or individual records.
 - **`campbell_2019_10`:** Campbell, Dennison, Butler & Page (2019), *Applied Geography* 106, Table 2, 10th percentile modified Lorentzian (hiking pace, 4.75 km/h flat, slope clamped to +/-30 deg).
 - **`campbell_2019_50`:** Campbell et al. (2019), Table 2, 50th percentile modified Lorentzian (overall Strava foot-travel median, 9.19 km/h flat, slope clamped to +/-30 deg).
 
+## Go / No-Go Verdict for ALPHA (`gpx_model`)
+
+- **`munter` --- No-go (do not add to ALPHA):** On clean recorded `hikealong` tracks it has the worst route-grouped LOO MedAE of all 7 methods (`6.8%` vs `4.4%--5.0%` for ALPHA's built-ins). On steep alpine archetypes ([alpine_method_stress.md](alpine_method_stress.md)), it closely duplicates `swiss` (`4.0%` LOO MedAE vs DIN, identical uphill rate `4` = 15 min/km + 15 min/100 m) without offering a distinct advantage.
+- **`campbell_2019_10` --- Hold (re-evaluate on real alpine tracks before promoting):** On rolling `hikealong` trails it has the lowest as-published bias (`+0.2% [-1.2%, +1.6%]` recorded, `+7.0%` DEM) and ties the best LOO MedAE (`4.5%--4.6%`), and its `+/-30 deg` clamp bounds error on the 19 Tobler-rejected spike tracks (`+88.6%` vs `+595%--1418%` for total-ascent rules). However, the steep alpine stress-test ([alpine_method_stress.md](alpine_method_stress.md)) shows it severely under-penalizes steep climbs (`89 min` for 4 km +1000 m vs `230 min` DIN; `18.0%` LOO MedAE / `73.3%` MaxAE against a DIN hiker across 2%--40% slopes). Do not promote until tested on real steep alpine recordings (`owner_heldout`).
+- **`campbell_2019_50` --- No-go as a hiking preset:** As published it predicts 40%--47% too fast (Strava 50th percentile includes trail runners), even though its scaled shape (`4.6%--4.8%` LOO MedAE) matches the other methods on rolling terrain.
+- **Elevation-spike finding:** All 19 recorded tracks rejected by ALPHA 0.6.0's `>100%` Tobler bin guard carried `ELEVATION_SPIKE_DETECTED` (median max-bin slope `731%`), confirming that DEM elevation replacement or spike exclusion --- not formula clamping --- is the right safeguard.
+
 ## recorded elevation --- all eligible (n = 131, groups = 29)
 
 | Method | Source | n | As-published median (95% CI) | IQR (P25 -- P75) | Fitted mult | LOO MedAE | LOO MaxAE |

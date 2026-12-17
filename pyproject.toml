@@ -9,9 +9,9 @@ description = "Public hike dataset benchmarks and method evaluations for ALPHA (
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    # Pinned to ALPHA v0.5.0 (Phase 19, ADR-045) via git tag so this repo
-    # installs standalone on any machine without a sibling checkout.
-    "alpha-gpx @ git+https://github.com/DmitryVas123/gpx_model.git@v0.5.0",
+    # Pinned to ALPHA v0.6.0 (ADR-045) via git tag so this repo installs
+    # standalone on any machine without a sibling checkout.
+    "alpha-gpx @ git+https://github.com/DmitryVas123/gpx_model.git@v0.6.0",
     "numpy>=2.0",
     # Imported directly by dem.py (COP30 sampling); not only through ALPHA.
     "rasterio>=1.3",
