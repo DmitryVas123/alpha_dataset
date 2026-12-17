@@ -1,6 +1,6 @@
 # ALPHA Dataset --- Public Hike Benchmarks
 
-Benchmark and evaluation repository for [ALPHA](https://github.com/DmitryVas123/gpx_model)
+Benchmark and evaluation repository for [ALPHA](https://github.com/DmitryVas123/alpha_gpx)
 (`alpha-gpx v0.6.0`, pinned via git tag).
 
 ALPHA's speeds, thresholds, and duration methods are calibrated and tested on a small
