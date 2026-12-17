@@ -173,9 +173,18 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
   alpine-stress`):** evaluated 7 canonical alpine archetypes (0%--40% slopes)
   and an 18-route 3-truth cross-model LOO shape matrix in
   [reports/alpine_method_stress.md](reports/alpine_method_stress.md):
-  - `campbell_2019_10` severely under-penalizes steep alpine climbs (`89 min`
-    for 4 km +1000 m vs `230 min` DIN; `18.0%` LOO MedAE / `73.3%` MaxAE
-    against a DIN hiker across 2%--40% slopes).
+  - `campbell_2019_10` and DIN disagree strongly on steep climbs (`89 min`
+    vs `230 min` for 4 km +1000 m). The disagreement is symmetric (`18.0%`
+    LOO MedAE for Campbell against a DIN hiker, `17.3%` for DIN against a
+    Campbell hiker), so the synthetic test cannot say which is right; DIN is
+    `+39.0%` too slow on the clean recorded `hikealong` tracks. Real steep
+    recordings (`owner_heldout`) decide.
+- **Ranking on shared tracks (2026-12-17):** the "lowest validated error"
+  line ranks methods on the tracks every method could estimate, so Tobler
+  no longer wins on all recorded tracks by skipping the 19 spike tracks it
+  refuses (now a five-way tie on 112 tracks). The DEM all-eligible line
+  still ranks on each method's own tracks until the next run with the DEM
+  tile cache.
   - `munter` tracks DIN/Swiss closely on steep terrain (`4.0%` LOO MedAE
     against DIN) but largely duplicates `swiss` without beating it on real
     hiking tracks.

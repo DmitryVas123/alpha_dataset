@@ -9,6 +9,7 @@ from alpha_dataset.alpha_api import alpha
 from alpha_dataset.cli import main
 from alpha_dataset.experimental_methods import (
     EXPERIMENTAL_METHODS,
+    ExperimentalTrackSample,
     campbell_moving_s,
     campbell_speed_m_s,
     collect_experimental_samples,
@@ -213,3 +214,35 @@ def test_cli_experiment_methods_gates_and_output(tmp_path: Path) -> None:
     )
     assert rc == 0
     assert report_out.is_file()
+
+
+def test_ranking_uses_only_tracks_every_method_could_estimate() -> None:
+    """A method refused on the hardest tracks must not win by skipping them."""
+    common_methods = (*alpha.SCENARIO_METHODS, *EXPERIMENTAL_METHODS)
+
+    def sample(
+        i: int, group: int, skip_tobler: bool, bad: bool
+    ) -> ExperimentalTrackSample:
+        refs = {m: 3600.0 * (1.05 if i % 2 else 0.95) for m in common_methods}
+        if bad:  # every method is far off on these tracks
+            refs = {m: v * 10.0 for m, v in refs.items()}
+        if skip_tobler:
+            del refs["tobler"]
+        return ExperimentalTrackSample(
+            track_index=i,
+            group=group,
+            moving_time_s=3600.0,
+            warning_codes=(),
+            reference_moving_s=refs,
+            tobler_rejected=skip_tobler,
+        )
+
+    samples = [sample(i, i % 6, False, False) for i in range(12)]
+    samples += [sample(100 + i, i % 6, True, True) for i in range(6)]
+    rep = compare_experimental_methods(samples, require_approved("hikealong"))
+    assert rep.ranked_count == 12
+    # On the common tracks every method has the same error: all tie, so
+    # tobler is not singled out as it was when ranked on its own tracks.
+    assert set(rep.lowest_methods) == set(common_methods)
+    md = format_experimental_markdown([rep])
+    assert "on the 12 tracks every method could estimate" in md
