@@ -134,13 +134,52 @@ def test_experimental_evaluator_matches_alpha_compare_methods_exactly() -> None:
                 ref.validation.max_abs_error, rel=1e-12
             )
 
+    assert len(exp_rep.gradient_strata) >= 1
+    assert sum(s.count for s in exp_rep.gradient_strata) == 6
+    assert exp_rep.tobler_rejected is None
+
     text = format_experimental_text(exp_rep)
     assert "munter" in text
     assert "campbell_2019_10" in text
     md = format_experimental_markdown([exp_rep])
     assert "Munter & Campbell 2019" in md
+    assert "Gradient-stratified" in md
     assert "Private Experiment Trail" not in md
     assert "47.0000" not in md
+
+
+def test_tobler_rejected_tracks_still_evaluated_for_other_methods() -> None:
+    # Build a synthetic track with a >100% slope bin so Tobler rejects it in 0.6.0
+    start = datetime(2026, 6, 1, 8, 0, 0, tzinfo=UTC)
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<gpx version="1.1"><trk><name>Spiked</name><trkseg>',
+    ]
+    for i in range(320):
+        lat = 47.5 + i * 0.000125
+        ele = 800.0 + i * 0.4 + (150.0 if i >= 160 else 0.0)
+        ts = (start + timedelta(seconds=i * 10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        lines.append(
+            f'<trkpt lat="{lat:.6f}" lon="11.100000">'
+            f"<ele>{ele:.1f}</ele><time>{ts}</time></trkpt>"
+        )
+    lines.extend(["</trkseg></trk></gpx>"])
+    spiked_gpx = "\n".join(lines).encode("utf-8")
+
+    samples = collect_experimental_samples([("spiked.gpx", spiked_gpx)])
+    assert len(samples) == 1
+    s = samples[0]
+    assert s.tobler_rejected is True
+    assert "tobler" not in s.reference_moving_s
+    assert "din33466" in s.reference_moving_s
+    assert "campbell_2019_10" in s.reference_moving_s
+    assert "munter" in s.reference_moving_s
+
+    rep = compare_experimental_methods(samples, require_approved("hikealong"))
+    assert rep.tobler_rejected is not None
+    assert rep.tobler_rejected.rejected_count == 1
+    md = format_experimental_markdown([rep])
+    assert "Tobler-rejected tracks" in md
 
 
 def test_cli_experiment_methods_gates_and_output(tmp_path: Path) -> None:

@@ -59,6 +59,10 @@ class ExperimentalTrackSample:
     moving_time_s: float
     warning_codes: tuple[str, ...]
     reference_moving_s: dict[str, float]
+    distance_m: float = 0.0
+    ascent_m: float = 0.0
+    tobler_rejected: bool = False
+    max_bin_slope_pct: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -74,6 +78,30 @@ class ExperimentalMethodRow:
     validated_folds: int | None
     validated_median_abs_error: float | None
     validated_max_abs_error: float | None
+    n_used: int = 0
+
+
+@dataclass(frozen=True)
+class ExperimentalGradientStratum:
+    """Gradient-stratified as-published accuracy across all methods."""
+
+    bucket: str
+    count: int
+    median_errors: dict[str, float]
+    median_abs_errors: dict[str, float]
+
+
+@dataclass(frozen=True)
+class ToblerRejectedSummary:
+    """Aggregate behaviour of non-failing methods on Tobler-rejected tracks."""
+
+    elevation_source: str
+    rejected_count: int
+    total_count: int
+    spike_flagged_count: int
+    max_bin_slope_median_pct: float
+    max_bin_slope_max_pct: float
+    rows: tuple[ExperimentalMethodRow, ...]
 
 
 @dataclass(frozen=True)
@@ -95,6 +123,8 @@ class ExperimentalComparisonReport:
     route_grouped: bool
     lowest_methods: tuple[str, ...]
     rows: tuple[ExperimentalMethodRow, ...]
+    gradient_strata: tuple[ExperimentalGradientStratum, ...] = ()
+    tobler_rejected: ToblerRejectedSummary | None = None
 
 
 def munter_moving_s(inputs: alpha.ScenarioInputs) -> float:
@@ -156,6 +186,8 @@ def _route_grouped_loo_fit(
     """Replicate ALPHA's route-grouped geometric-mean multiplier + LOO validation."""
     by_group: dict[int, list[tuple[float, float]]] = {}
     for s in samples:
+        if method not in s.reference_moving_s:
+            continue
         by_group.setdefault(s.group, []).append(
             (s.reference_moving_s[method], s.moving_time_s)
         )
@@ -178,6 +210,31 @@ def _route_grouped_loo_fit(
 
     arr = np.asarray(loo_abs_errors, dtype=np.float64)
     return multiplier, len(by_group), float(np.median(arr)), float(np.max(arr))
+
+
+def _builtin_reference_times_resilient(
+    analysis: alpha.Analysis,
+    inputs: alpha.ScenarioInputs,
+    reference_din: alpha.DinAssumptions,
+) -> tuple[dict[str, float], bool]:
+    """Compute built-in method times; fall back per method if Tobler refuses bins."""
+    try:
+        return dict(alpha.method_reference_times(inputs, reference_din)), False
+    except Exception:
+        pass
+
+    refs: dict[str, float] = {}
+    tobler_rejected = False
+    for method in alpha.SCENARIO_METHODS:
+        try:
+            res = alpha.run_scenarios(
+                analysis, reference_din, speed_multipliers=(1.0,), method=method
+            )
+            refs[method] = float(res.scenarios[0].breakdown.moving_s)
+        except Exception:
+            if method == "tobler":
+                tobler_rejected = True
+    return refs, tobler_rejected
 
 
 def collect_experimental_samples(
@@ -210,11 +267,17 @@ def collect_experimental_samples(
                 continue
             try:
                 inputs = alpha.method_inputs(analysis)
-                builtin_refs = dict(alpha.method_reference_times(inputs, reference_din))
+                builtin_refs, tobler_rejected = _builtin_reference_times_resilient(
+                    analysis, inputs, reference_din
+                )
                 exp_refs = experimental_reference_times(inputs)
             except Exception:
                 continue
 
+            max_bin_slope = max(
+                (abs(dh) / dx * 100.0 for dx, dh in inputs.steps if dx > 0.0),
+                default=0.0,
+            )
             assigned_group = (
                 group_by_index.get(next_id, next_id)
                 if group_by_index is not None
@@ -227,6 +290,10 @@ def collect_experimental_samples(
                     moving_time_s=sample_or_reason.moving_time_s,
                     warning_codes=tuple(str(w.code) for w in analysis.warnings),
                     reference_moving_s={**builtin_refs, **exp_refs},
+                    distance_m=sample_or_reason.distance_m,
+                    ascent_m=sample_or_reason.ascent_m,
+                    tobler_rejected=tobler_rejected,
+                    max_bin_slope_pct=max_bin_slope,
                 )
             )
             if group_routes and group_by_index is None:
@@ -246,11 +313,135 @@ def collect_experimental_samples(
                 moving_time_s=s.moving_time_s,
                 warning_codes=s.warning_codes,
                 reference_moving_s=s.reference_moving_s,
+                distance_m=s.distance_m,
+                ascent_m=s.ascent_m,
+                tobler_rejected=s.tobler_rejected,
+                max_bin_slope_pct=s.max_bin_slope_pct,
             )
             for s in samples
         ]
 
     return tuple(samples)
+
+
+def _gradient_bucket(sample: ExperimentalTrackSample) -> str:
+    grad = 100.0 * sample.ascent_m / sample.distance_m if sample.distance_m > 0 else 0.0
+    if grad < 2.0:
+        return "< 2%"
+    if grad < 5.0:
+        return "2 -- 5%"
+    return ">= 5%"
+
+
+def _build_method_rows(
+    samples: Sequence[ExperimentalTrackSample],
+    method_names: Sequence[str],
+    *,
+    min_groups: int,
+    bootstrap_resamples: int,
+    bootstrap_seed: int,
+) -> list[ExperimentalMethodRow]:
+    by_group: dict[int, list[ExperimentalTrackSample]] = {}
+    for s in samples:
+        by_group.setdefault(s.group, []).append(s)
+    ordered_groups = [by_group[gid] for gid in sorted(by_group)]
+
+    rows: list[ExperimentalMethodRow] = []
+    for method in method_names:
+        usable = [s for s in samples if method in s.reference_moving_s]
+        errors = [s.reference_moving_s[method] / s.moving_time_s - 1.0 for s in usable]
+        if errors:
+            arr = np.asarray(errors, dtype=np.float64)
+            p05, p25, med, p75, p95 = np.percentile(arr, [5, 25, 50, 75, 95])
+            dist = ErrorDistribution(
+                count=int(arr.size),
+                p05=float(p05),
+                p25=float(p25),
+                median=float(med),
+                p75=float(p75),
+                p95=float(p95),
+                median_abs_error=float(np.median(np.abs(arr))),
+            )
+        else:
+            dist = ErrorDistribution(
+                count=0,
+                p05=float("nan"),
+                p25=float("nan"),
+                median=float("nan"),
+                p75=float("nan"),
+                p95=float("nan"),
+                median_abs_error=float("nan"),
+            )
+
+        grouped_errors = [
+            [
+                s.reference_moving_s[method] / s.moving_time_s - 1.0
+                for s in grp
+                if method in s.reference_moving_s
+            ]
+            for grp in ordered_groups
+        ]
+        med_ci = route_group_bootstrap_ci(
+            grouped_errors,
+            lambda a: float(np.median(a)),
+            n_resamples=bootstrap_resamples,
+            seed=bootstrap_seed,
+        )
+        mult, folds, loo_medae, loo_maxae = _route_grouped_loo_fit(
+            usable, method, min_groups=min_groups
+        )
+        is_exp = method in EXPERIMENTAL_METHOD_LABELS
+        label = EXPERIMENTAL_METHOD_LABELS.get(method, method)
+        rows.append(
+            ExperimentalMethodRow(
+                method=method,
+                label=label,
+                is_experimental=is_exp,
+                as_published=dist,
+                published_median_ci=med_ci,
+                fitted_multiplier=mult,
+                validated_folds=folds,
+                validated_median_abs_error=loo_medae,
+                validated_max_abs_error=loo_maxae,
+                n_used=len(usable),
+            )
+        )
+    return rows
+
+
+def summarize_tobler_rejected(
+    samples: Sequence[ExperimentalTrackSample],
+    *,
+    elevation_source: str,
+    min_groups: int = 5,
+    bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    bootstrap_seed: int = DEFAULT_BOOTSTRAP_SEED,
+) -> ToblerRejectedSummary | None:
+    """Summarize non-failing methods on tracks where Tobler rejected >100% bins."""
+    rejected = [s for s in samples if s.tobler_rejected]
+    if not rejected:
+        return None
+    non_tobler = [
+        m for m in (*alpha.SCENARIO_METHODS, *EXPERIMENTAL_METHODS) if m != "tobler"
+    ]
+    rows = _build_method_rows(
+        rejected,
+        non_tobler,
+        min_groups=min_groups,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+    )
+    slopes = np.asarray([s.max_bin_slope_pct for s in rejected], dtype=np.float64)
+    spike_count = sum(1 for s in rejected if ELEVATION_SPIKE_WARNING in s.warning_codes)
+    return ToblerRejectedSummary(
+        elevation_source=elevation_source,
+        rejected_count=len(rejected),
+        total_count=len(samples),
+        spike_flagged_count=spike_count,
+        max_bin_slope_median_pct=float(np.median(slopes)),
+        max_bin_slope_max_pct=float(np.max(slopes)),
+        rows=tuple(rows),
+    )
 
 
 def compare_experimental_methods(
@@ -276,60 +467,45 @@ def compare_experimental_methods(
     by_group: dict[int, list[ExperimentalTrackSample]] = {}
     for s in samples:
         by_group.setdefault(s.group, []).append(s)
-    ordered_groups = [by_group[gid] for gid in sorted(by_group)]
 
-    rows: list[ExperimentalMethodRow] = []
-    for method in all_method_names:
-        errors = [s.reference_moving_s[method] / s.moving_time_s - 1.0 for s in samples]
-        if errors:
-            arr = np.asarray(errors, dtype=np.float64)
-            p05, p25, med, p75, p95 = np.percentile(arr, [5, 25, 50, 75, 95])
-            dist = ErrorDistribution(
-                count=int(arr.size),
-                p05=float(p05),
-                p25=float(p25),
-                median=float(med),
-                p75=float(p75),
-                p95=float(p95),
-                median_abs_error=float(np.median(np.abs(arr))),
-            )
-        else:
-            dist = ErrorDistribution(
-                count=0,
-                p05=float("nan"),
-                p25=float("nan"),
-                median=float("nan"),
-                p75=float("nan"),
-                p95=float("nan"),
-                median_abs_error=float("nan"),
-            )
+    rows = _build_method_rows(
+        samples,
+        all_method_names,
+        min_groups=min_groups,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+    )
 
-        grouped_errors = [
-            [s.reference_moving_s[method] / s.moving_time_s - 1.0 for s in grp]
-            for grp in ordered_groups
-        ]
-        med_ci = route_group_bootstrap_ci(
-            grouped_errors,
-            lambda a: float(np.median(a)),
-            n_resamples=bootstrap_resamples,
-            seed=bootstrap_seed,
-        )
-        mult, folds, loo_medae, loo_maxae = _route_grouped_loo_fit(
-            samples, method, min_groups=min_groups
-        )
-        is_exp = method in EXPERIMENTAL_METHOD_LABELS
-        label = EXPERIMENTAL_METHOD_LABELS.get(method, method)
-        rows.append(
-            ExperimentalMethodRow(
-                method=method,
-                label=label,
-                is_experimental=is_exp,
-                as_published=dist,
-                published_median_ci=med_ci,
-                fitted_multiplier=mult,
-                validated_folds=folds,
-                validated_median_abs_error=loo_medae,
-                validated_max_abs_error=loo_maxae,
+    buckets: tuple[str, ...] = ("< 2%", "2 -- 5%", ">= 5%")
+    by_bucket: dict[str, list[ExperimentalTrackSample]] = {b: [] for b in buckets}
+    for s in samples:
+        by_bucket[_gradient_bucket(s)].append(s)
+    strata: list[ExperimentalGradientStratum] = []
+    for bucket in buckets:
+        items = by_bucket[bucket]
+        if not items:
+            continue
+        med_signed: dict[str, float] = {}
+        med_abs: dict[str, float] = {}
+        for method in all_method_names:
+            errs = [
+                s.reference_moving_s[method] / s.moving_time_s - 1.0
+                for s in items
+                if method in s.reference_moving_s
+            ]
+            if errs:
+                arr = np.asarray(errs, dtype=np.float64)
+                med_signed[method] = float(np.median(arr))
+                med_abs[method] = float(np.median(np.abs(arr)))
+            else:
+                med_signed[method] = float("nan")
+                med_abs[method] = float("nan")
+        strata.append(
+            ExperimentalGradientStratum(
+                bucket=bucket,
+                count=len(items),
+                median_errors=med_signed,
+                median_abs_errors=med_abs,
             )
         )
 
@@ -348,6 +524,14 @@ def compare_experimental_methods(
             and r.validated_median_abs_error <= best + tie_error
         )
 
+    tobler_rej = summarize_tobler_rejected(
+        samples,
+        elevation_source=elevation_source,
+        min_groups=min_groups,
+        bootstrap_resamples=bootstrap_resamples,
+        bootstrap_seed=bootstrap_seed,
+    )
+
     return ExperimentalComparisonReport(
         dataset_id=entry.dataset_id,
         dataset_name=entry.name,
@@ -364,6 +548,8 @@ def compare_experimental_methods(
         route_grouped=route_grouped,
         lowest_methods=lowest,
         rows=tuple(rows),
+        gradient_strata=tuple(strata),
+        tobler_rejected=tobler_rej,
     )
 
 
@@ -409,23 +595,66 @@ def format_experimental_text(report: ExperimentalComparisonReport) -> str:
     return "\n".join(lines)
 
 
-def _markdown_rows(report: ExperimentalComparisonReport) -> list[str]:
+def _markdown_rows(rows: Sequence[ExperimentalMethodRow]) -> list[str]:
     lines = [
-        "| Method | Source | As-published median (95% CI) | IQR (P25 -- P75) "
+        "| Method | Source | n | As-published median (95% CI) | IQR (P25 -- P75) "
         "| Fitted mult | LOO MedAE | LOO MaxAE |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for r in report.rows:
+    for r in rows:
         src = "experimental" if r.is_experimental else "ALPHA built-in"
         d = r.as_published
         med_cell = f"{_fmt_signed(d.median)} {_fmt_ci(r.published_median_ci)}"
         lines.append(
-            f"| `{r.method}` | {src} | {med_cell} "
+            f"| `{r.method}` | {src} | {r.n_used} | {med_cell} "
             f"| {_fmt_signed(d.p25)} -- {_fmt_signed(d.p75)} "
             f"| {_fmt_mult(r.fitted_multiplier)} "
             f"| {_fmt_abs(r.validated_median_abs_error)} "
             f"| {_fmt_abs(r.validated_max_abs_error)} |"
         )
+    return lines
+
+
+def _markdown_gradient_table(
+    strata: Sequence[ExperimentalGradientStratum],
+) -> list[str]:
+    if not strata:
+        return []
+    all_methods = (*alpha.SCENARIO_METHODS, *EXPERIMENTAL_METHODS)
+    header = " | ".join(f"`{m}`" for m in all_methods)
+    sep = "|".join(["---:"] * len(all_methods))
+    lines = [
+        "### Gradient-stratified as-published accuracy (median signed error / MAE)",
+        "",
+        f"| Avg climb gradient | n | {header} |",
+        f"|---|---:|{sep}|",
+    ]
+    for s in strata:
+        cells = [
+            f"{_fmt_signed(s.median_errors[m])} "
+            f"(MAE {_fmt_abs(s.median_abs_errors[m])})"
+            for m in all_methods
+        ]
+        lines.append(f"| {s.bucket} | {s.count} | {' | '.join(cells)} |")
+    lines.append("")
+    return lines
+
+
+def _markdown_tobler_rejected(rej: ToblerRejectedSummary) -> list[str]:
+    lines = [
+        f"### Tobler-rejected tracks (`>100%` slope bins, "
+        f"{rej.rejected_count} of {rej.total_count} {rej.elevation_source} tracks)",
+        "",
+        f"ALPHA 0.6.0 refuses `tobler` on profiles containing 50 m bins steeper "
+        f"than 100%. Of these {rej.rejected_count} tracks, "
+        f"{rej.spike_flagged_count} also carried `ELEVATION_SPIKE_DETECTED` "
+        f"(median max-bin slope `{rej.max_bin_slope_median_pct:.0f}%`, "
+        f"worst `{rej.max_bin_slope_max_pct:.0f}%`). Non-failing methods "
+        "evaluated independently on these tracks:",
+        "",
+        *_markdown_rows(rej.rows),
+        "",
+    ]
     return lines
 
 
@@ -478,7 +707,7 @@ def format_experimental_markdown(
                 f"## {rep.elevation_source} elevation --- {rep.subset_label} "
                 f"(n = {rep.n_activities}, groups = {rep.n_groups})",
                 "",
-                *_markdown_rows(rep),
+                *_markdown_rows(rep.rows),
                 "",
             ]
         )
@@ -488,6 +717,10 @@ def format_experimental_markdown(
                 f"**Lowest validated error (within 1 percentage point):** {lowest}"
             )
             lines.append("")
+        if rep.gradient_strata:
+            lines.extend(_markdown_gradient_table(rep.gradient_strata))
+        if rep.tobler_rejected is not None:
+            lines.extend(_markdown_tobler_rejected(rep.tobler_rejected))
 
     return "\n".join(lines)
 
