@@ -1,5 +1,6 @@
 """Offline tests for Phase 3 duration method benchmarking and route grouping."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -150,10 +151,8 @@ def test_route_group_bootstrap_ci_determinism_and_small_n() -> None:
 
 def test_exclude_warning_filters_flagged_tracks() -> None:
     tracks = _synthetic_screened_tracks(n_routes=2)
-    flagged = ScreenedTrack(
-        **{**tracks[0].__dict__, "warning_codes": (ELEVATION_SPIKE_WARNING,)}
-    )
-    clean = ScreenedTrack(**{**tracks[1].__dict__, "warning_codes": ()})
+    flagged = replace(tracks[0], warning_codes=(ELEVATION_SPIKE_WARNING,))
+    clean = replace(tracks[1], warning_codes=())
     filtered = exclude_warning([flagged, clean], ELEVATION_SPIKE_WARNING)
     assert filtered == (clean,)
 

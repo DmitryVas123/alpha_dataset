@@ -1,7 +1,7 @@
 # ALPHA Dataset --- Public Hike Benchmarks
 
 Benchmark and evaluation repository for [ALPHA](https://github.com/DmitryVas123/gpx_model)
-(`alpha-gpx v0.5.0`, pinned via git tag).
+(`alpha-gpx v0.6.0`, pinned via git tag).
 
 ALPHA's speeds, thresholds, and duration methods are calibrated and tested on a small
 set of personal activities and synthetic hikes. This separate repository evaluates
@@ -35,7 +35,7 @@ ADR-017), and repeat-route detection (ADR-032, ADR-040) on verified hike collect
 
 ## Quick start
 
-Requires Python 3.12+ (pins `alpha-gpx` to `v0.5.0` from GitHub automatically).
+Requires Python 3.12+ (pins `alpha-gpx` to `v0.6.0` from GitHub automatically).
 
 ```bash
 python3 -m venv .venv
@@ -80,7 +80,12 @@ alpha-dataset repeats hikealong --report-out reports/hikealong_repeats.md
 # 7. Generated hikes with known speeds: do the fits recover them? (offline)
 alpha-dataset recovery --report-out reports/synthetic_recovery.md
 
-# 8. Optional: cross-check ALPHA's FIT reader against garmin-fit-sdk (ADR-041)
+# 8. Experimental duration methods (Munter & Campbell 2019) + alpine stress-test
+alpha-dataset experiment-methods hikealong --elevation both \
+  --report-out reports/hikealong_experiment_munter_campbell.md
+alpha-dataset alpine-stress --report-out reports/alpine_method_stress.md
+
+# 9. Optional: cross-check ALPHA's FIT reader against garmin-fit-sdk (ADR-041)
 pip install -e ".[fit-check]"
 alpha-dataset fit-check data/raw/<fit_dir>
 ```
@@ -99,6 +104,8 @@ individual tracks):
 | [reports/hikealong_learning_curves.md](reports/hikealong_learning_curves.md) | `fit_speed_multiplier` & `fit_split_speeds` learning curves + `moving_min_speed_m_s` & `min_share` sweeps |
 | [reports/hikealong_repeats.md](reports/hikealong_repeats.md) | `route_groups` against the log's trail names (neutral labels Trail A, B, ...): pair precision and recall, groups per trail |
 | [reports/synthetic_recovery.md](reports/synthetic_recovery.md) | Generated hikes with known DIN factors: how close both fits come to the truth |
+| [reports/hikealong_experiment_munter_campbell.md](reports/hikealong_experiment_munter_campbell.md) | Munter's rule & Campbell (2019) vs ALPHA built-ins (recorded + DEM, gradient-stratified, and 19 Tobler-rejected tracks) |
+| [reports/alpine_method_stress.md](reports/alpine_method_stress.md) | Steep alpine synthetic stress-test (0%--40% slopes) + 3-truth cross-model LOO shape matrix |
 
 Reports on the owner's own tracks (`owner_heldout`) go to `reports/local/`,
 which is git-ignored and never published.

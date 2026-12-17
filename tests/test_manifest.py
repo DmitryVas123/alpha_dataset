@@ -1,5 +1,7 @@
 """Tests for the dataset manifest and licence/timestamp gate."""
 
+from dataclasses import replace
+
 import pytest
 
 from alpha_dataset.manifest import (
@@ -75,11 +77,11 @@ def test_entry_is_ready_only_when_all_gates_pass() -> None:
     )
     assert base.is_ready
 
-    no_attribution = DatasetEntry(**{**base.__dict__, "attribution_text": None})
+    no_attribution = replace(base, attribution_text=None)
     assert not no_attribution.is_ready
 
-    no_timestamps = DatasetEntry(**{**base.__dict__, "timestamps_verified": False})
+    no_timestamps = replace(base, timestamps_verified=False)
     assert not no_timestamps.is_ready
 
-    rejected = DatasetEntry(**{**base.__dict__, "status": LicenceStatus.REJECTED})
+    rejected = replace(base, status=LicenceStatus.REJECTED)
     assert not rejected.is_ready

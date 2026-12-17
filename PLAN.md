@@ -151,3 +151,31 @@ Phased plan derived from `gpx_model/Project_Backlog.md` ("Dataset project" and
 - **Privacy:** the owner's held-out set is `owner_heldout`; its reports go to
   `reports/local/` (git-ignored). `rasterio` is declared as a dependency
   (imported directly by `dem.py`).
+
+## Experiment: Munter's rule & Campbell (2019) (complete, 2026-12-17)
+
+- **Public log comparison (`experimental_methods.py`, `alpha-dataset
+  experiment-methods`):** evaluated `munter` (Werner Munter, uphill 4 /
+  downhill 6), `campbell_2019_10` (Campbell et al. 2019, 10th pct hiking pace),
+  and `campbell_2019_50` (50th pct median) alongside ALPHA's 4 built-ins on
+  `hikealong` (recorded + Copernicus DEM, gradient-stratified, and independent
+  evaluation of the 19 tracks rejected by Tobler's >100% bin guard in ALPHA
+  0.6.0) in
+  [reports/hikealong_experiment_munter_campbell.md](reports/hikealong_experiment_munter_campbell.md):
+  - On clean recorded tracks (n=106, 29 groups), `campbell_2019_10` has the
+    lowest as-published bias (`+0.2% [-1.2%, +1.6%]`, LOO MedAE `4.6%`), while
+    `munter` is worst on LOO MedAE (`6.8%` vs `4.4%--5.0%` for built-ins).
+  - All 19 Tobler-rejected recorded tracks carried `ELEVATION_SPIKE_DETECTED`
+    (median max-bin slope `731%`, max `1269%`). Total-ascent rules blew up
+    (`+595%` to `+1418%`); Campbell's +/-30 deg clamp bounded error to `+88.6%`
+    (still confirming that DEM replacement or spike exclusion is the real fix).
+- **Steep alpine synthetic stress-test (`alpine_stress.py`, `alpha-dataset
+  alpine-stress`):** evaluated 7 canonical alpine archetypes (0%--40% slopes)
+  and an 18-route 3-truth cross-model LOO shape matrix in
+  [reports/alpine_method_stress.md](reports/alpine_method_stress.md):
+  - `campbell_2019_10` severely under-penalizes steep alpine climbs (`89 min`
+    for 4 km +1000 m vs `230 min` DIN; `18.0%` LOO MedAE / `73.3%` MaxAE
+    against a DIN hiker across 2%--40% slopes).
+  - `munter` tracks DIN/Swiss closely on steep terrain (`4.0%` LOO MedAE
+    against DIN) but largely duplicates `swiss` without beating it on real
+    hiking tracks.
