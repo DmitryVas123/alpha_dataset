@@ -368,14 +368,15 @@ def format_alpine_stress_markdown(report: AlpineStressReport) -> str:
     lines.extend(
         [
             "",
-            "## 3. Running on local held-out `owner_allgau` tracks",
+            "## 3. Running on local held-out `owner_heldout` tracks",
             "",
-            "Once your local Allgäu `.gpx`/`.fit` files are placed in "
-            "`data/raw/owner_allgau/` (git-ignored), run:",
+            "Once local `.gpx`/`.fit` files are placed in "
+            "`data/raw/owner_heldout/` (git-ignored), run (writing to "
+            "git-ignored `reports/local/`):",
             "",
             "```bash",
-            "alpha-dataset experiment-methods owner_allgau --elevation both "
-            "--group-routes --report-out reports/owner_allgau_experiment.md",
+            "alpha-dataset experiment-methods owner_heldout --elevation both "
+            "--group-routes --report-out reports/local/owner_heldout_experiment.md",
             "```",
             "",
         ]

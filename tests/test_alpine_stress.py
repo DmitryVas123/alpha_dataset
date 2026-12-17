@@ -42,7 +42,7 @@ def test_alpine_stress_report_is_deterministic_and_complete() -> None:
 
     md = format_alpine_stress_markdown(r1)
     assert "Steep Alpine Synthetic Stress-Test" in md
-    assert "owner_allgau" in md
+    assert "owner_heldout" in md
 
 
 def test_cli_alpine_stress_writes_markdown(tmp_path: Path) -> None:

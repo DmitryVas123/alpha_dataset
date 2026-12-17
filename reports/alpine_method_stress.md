@@ -3,7 +3,7 @@
 Synthetic stress-test evaluating how ALPHA's four built-in methods (`din33466`, `naismith_langmuir`, `tobler`, `swiss`) and three experimental candidates (`munter`, `campbell_2019_10`, `campbell_2019_50`) diverge on steep alpine terrain (up to 40% / ~22 deg slopes), asymmetric loops, and pure climbs/descents.
 
 - **ALPHA version:** `0.6.0` (algorithm `0.3.0`)
-- **Generated (UTC):** 2026-12-17T10:11:19Z
+- **Generated (UTC):** 2026-12-17T10:27:32Z
 - **Synthetic suite:** 18 routes (2%--40% slopes), noise_sd=`0.05`, seed=`42`
 
 ## 1. Canonical alpine archetypes (predicted moving time in minutes, and ratio vs DIN)
@@ -32,10 +32,10 @@ Each column generates true moving times from one pace law (plus 5% log-normal hi
 | `campbell_2019_10` | 18.0% / 73.3% | 10.9% / 29.7% | 2.8% / 8.4% |
 | `campbell_2019_50` | 12.7% / 46.6% | 6.2% / 21.1% | 6.0% / 20.2% |
 
-## 3. Running on local held-out `owner_allgau` tracks
+## 3. Running on local held-out `owner_heldout` tracks
 
-Once your local Allgäu `.gpx`/`.fit` files are placed in `data/raw/owner_allgau/` (git-ignored), run:
+Once local `.gpx`/`.fit` files are placed in `data/raw/owner_heldout/` (git-ignored), run (writing to git-ignored `reports/local/`):
 
 ```bash
-alpha-dataset experiment-methods owner_allgau --elevation both --group-routes --report-out reports/owner_allgau_experiment.md
+alpha-dataset experiment-methods owner_heldout --elevation both --group-routes --report-out reports/local/owner_heldout_experiment.md
 ```
