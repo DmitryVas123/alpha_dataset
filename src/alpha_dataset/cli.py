@@ -16,6 +16,13 @@ from alpha_dataset.benchmarks import (
 )
 from alpha_dataset.cache import load_screening_cache, save_screening_cache
 from alpha_dataset.dem import DemTileSampler
+from alpha_dataset.experimental_methods import (
+    collect_experimental_samples,
+    compare_experimental_methods,
+    filter_spike_free,
+    format_experimental_markdown,
+    format_experimental_text,
+)
 from alpha_dataset.fit_check import (
     cross_check_fit_files,
     format_fit_check_markdown,
@@ -370,6 +377,92 @@ def _cmd_summary(
     return 0
 
 
+def _cmd_experiment_methods(
+    dataset_id: str,
+    data_dir: Path,
+    cache_dir: Path,
+    *,
+    elevation: str,
+    dem_cache_dir: Path,
+    group_routes: bool,
+    report_out: Path | None,
+) -> int:
+    try:
+        entry = require_approved(dataset_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    target = data_dir / entry.dataset_id
+    if not target.is_dir():
+        print(f"error: dataset directory not found: {target}", file=sys.stderr)
+        return 2
+
+    # Reuse route groups from an existing route-grouped cache when available.
+    group_by_index: dict[int, int] | None = None
+    route_grouped = group_routes
+    try:
+        cached = load_screening_cache(entry.dataset_id, cache_dir)
+        if cached.report.route_grouped:
+            group_by_index = {
+                t.track_index: t.sample.group for t in cached.report.eligible
+            }
+            route_grouped = True
+    except FileNotFoundError:
+        pass
+
+    raw_items = list(iter_track_files(target))
+    modes = ("recorded", "dem") if elevation == "both" else (elevation,)
+    reports = []
+    for mode in modes:
+        if mode == "dem":
+            with DemTileSampler(dem_cache_dir) as sampler:
+                samples = collect_experimental_samples(
+                    raw_items,
+                    group_routes=group_routes,
+                    group_by_index=group_by_index,
+                    elevation_replacer=sampler.replace_track_elevation,
+                )
+        else:
+            samples = collect_experimental_samples(
+                raw_items,
+                group_routes=group_routes,
+                group_by_index=group_by_index,
+            )
+
+        rep_all = compare_experimental_methods(
+            samples,
+            entry,
+            elevation_source=mode,
+            subset_label="all eligible",
+            route_grouped=route_grouped,
+        )
+        reports.append(rep_all)
+        print(format_experimental_text(rep_all))
+        print()
+
+        clean = filter_spike_free(samples)
+        if clean and len(clean) != len(samples):
+            rep_clean = compare_experimental_methods(
+                clean,
+                entry,
+                elevation_source=mode,
+                subset_label="clean (excluding ELEVATION_SPIKE_DETECTED)",
+                route_grouped=route_grouped,
+                generated_at_utc=rep_all.generated_at_utc,
+            )
+            reports.append(rep_clean)
+            print(format_experimental_text(rep_clean))
+            print()
+
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(format_experimental_markdown(reports), encoding="utf-8")
+        print(f"Report written: {report_out}")
+
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="alpha-dataset",
@@ -589,6 +682,49 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Output path for JSON summary (default: reports/benchmark_summary.json).",
     )
 
+    exp_parser = sub.add_parser(
+        "experiment-methods",
+        help=(
+            "Evaluate experimental methods (Munter & Campbell 2019) vs ALPHA built-ins."
+        ),
+    )
+    exp_parser.add_argument("dataset_id", help="Registered dataset identifier.")
+    exp_parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path("data/raw"),
+        help="Root directory holding local raw datasets (default: data/raw).",
+    )
+    exp_parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=Path("data/cache"),
+        help="Cache directory to reuse existing route groups (default: data/cache).",
+    )
+    exp_parser.add_argument(
+        "--elevation",
+        choices=("recorded", "dem", "both"),
+        default="both",
+        help="Elevation source to evaluate (default: both).",
+    )
+    exp_parser.add_argument(
+        "--dem-cache-dir",
+        type=Path,
+        default=Path("data/cache/dem/cop30"),
+        help="Local cache directory for Copernicus DEM GLO-30 tiles.",
+    )
+    exp_parser.add_argument(
+        "--group-routes",
+        action="store_true",
+        help="Compute route groups if no route-grouped cache exists.",
+    )
+    exp_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write an aggregate-only Markdown experiment report.",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "status":
         return _cmd_status()
@@ -640,6 +776,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             seed=args.seed,
             md_out=args.md_out,
             json_out=args.json_out,
+        )
+    if args.command == "experiment-methods":
+        return _cmd_experiment_methods(
+            args.dataset_id,
+            args.data_dir,
+            args.cache_dir,
+            elevation=args.elevation,
+            dem_cache_dir=args.dem_cache_dir,
+            group_routes=args.group_routes,
+            report_out=args.report_out,
         )
     return 2
 
