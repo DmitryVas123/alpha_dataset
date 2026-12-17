@@ -125,6 +125,9 @@ class ExperimentalComparisonReport:
     rows: tuple[ExperimentalMethodRow, ...]
     gradient_strata: tuple[ExperimentalGradientStratum, ...] = ()
     tobler_rejected: ToblerRejectedSummary | None = None
+    # Tracks every method could estimate: the ranking uses only these, so a
+    # method that skips hard tracks (Tobler's >100% guard) is not favoured.
+    ranked_count: int = 0
 
 
 def munter_moving_s(inputs: alpha.ScenarioInputs) -> float:
@@ -509,19 +512,22 @@ def compare_experimental_methods(
             )
         )
 
-    valid_meds = [
-        r.validated_median_abs_error
-        for r in rows
-        if r.validated_median_abs_error is not None
+    # Rank on the tracks every method could estimate: the rows above use each
+    # method's own tracks, and a method refused on the hardest tracks would
+    # look better than the rest only because it skipped them.
+    common = [
+        s for s in samples if all(m in s.reference_moving_s for m in all_method_names)
     ]
+    ranked = {
+        m: _route_grouped_loo_fit(common, m, min_groups=min_groups)[2]
+        for m in all_method_names
+    }
+    valid_meds = [v for v in ranked.values() if v is not None]
     lowest: tuple[str, ...] = ()
     if valid_meds:
         best = min(valid_meds)
         lowest = tuple(
-            r.method
-            for r in rows
-            if r.validated_median_abs_error is not None
-            and r.validated_median_abs_error <= best + tie_error
+            m for m, v in ranked.items() if v is not None and v <= best + tie_error
         )
 
     tobler_rej = summarize_tobler_rejected(
@@ -550,6 +556,7 @@ def compare_experimental_methods(
         rows=tuple(rows),
         gradient_strata=tuple(strata),
         tobler_rejected=tobler_rej,
+        ranked_count=len(common),
     )
 
 
@@ -591,7 +598,10 @@ def format_experimental_text(report: ExperimentalComparisonReport) -> str:
             f"{_fmt_abs(r.validated_max_abs_error):>9}"
         )
     if report.lowest_methods:
-        lines.append(f"\nLowest validated error: {', '.join(report.lowest_methods)}")
+        lines.append(
+            f"\nLowest validated error on the {report.ranked_count} tracks every "
+            f"method could estimate: {', '.join(report.lowest_methods)}"
+        )
     return "\n".join(lines)
 
 
@@ -714,7 +724,8 @@ def format_experimental_markdown(
         if rep.lowest_methods:
             lowest = ", ".join(f"`{m}`" for m in rep.lowest_methods)
             lines.append(
-                f"**Lowest validated error (within 1 percentage point):** {lowest}"
+                f"**Lowest validated error on the {rep.ranked_count} tracks every "
+                f"method could estimate (within 1 percentage point):** {lowest}"
             )
             lines.append("")
         if rep.gradient_strata:

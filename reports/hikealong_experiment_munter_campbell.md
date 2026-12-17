@@ -18,6 +18,12 @@ Contains zero coordinates, track names, hike dates, or individual records.
 ## Go / No-Go Verdict for ALPHA (`gpx_model`)
 
 - **`munter` --- No-go (do not add to ALPHA):** On clean recorded `hikealong` tracks it has the worst route-grouped LOO MedAE of all 7 methods (`6.8%` vs `4.4%--5.0%` for ALPHA's built-ins). On steep alpine archetypes ([alpine_method_stress.md](alpine_method_stress.md)), it closely duplicates `swiss` (`4.0%` LOO MedAE vs DIN, identical uphill rate `4` = 15 min/km + 15 min/100 m) without offering a distinct advantage.
+- **`campbell_2019_10` --- Hold (test on real steep recordings before promoting):** On rolling `hikealong` trails it has the lowest as-published bias (`+0.2% [-1.2%, +1.6%]` recorded, `+7.0%` DEM) and ties the best LOO MedAE (`4.5%--4.6%`), and its `+/-30 deg` clamp bounds error on the 19 Tobler-rejected spike tracks (`+88.6%` vs `+595%--1418%` for total-ascent rules). The open question is steep ground, where its curve and DIN's disagree strongly: `89 min` vs `230 min` for 4 km and +1000 m ([alpine_method_stress.md](alpine_method_stress.md)). The synthetic test cannot say which of the two is right: the disagreement is symmetric (Campbell scored against a DIN hiker `18.0%` LOO MedAE, DIN scored against a Campbell hiker `17.3%`), and DIN itself predicts `+39.0%` too slow on the clean recorded tracks here. Only real steep alpine recordings (`owner_heldout`) can decide.
+- **`campbell_2019_50`:** Campbell et al. (2019), Table 2, 50th percentile modified Lorentzian (overall Strava foot-travel median, 9.19 km/h flat, slope clamped to +/-30 deg).
+
+## Go / No-Go Verdict for ALPHA (`gpx_model`)
+
+- **`munter` --- No-go (do not add to ALPHA):** On clean recorded `hikealong` tracks it has the worst route-grouped LOO MedAE of all 7 methods (`6.8%` vs `4.4%--5.0%` for ALPHA's built-ins). On steep alpine archetypes ([alpine_method_stress.md](alpine_method_stress.md)), it closely duplicates `swiss` (`4.0%` LOO MedAE vs DIN, identical uphill rate `4` = 15 min/km + 15 min/100 m) without offering a distinct advantage.
 - **`campbell_2019_10` --- Hold (re-evaluate on real alpine tracks before promoting):** On rolling `hikealong` trails it has the lowest as-published bias (`+0.2% [-1.2%, +1.6%]` recorded, `+7.0%` DEM) and ties the best LOO MedAE (`4.5%--4.6%`), and its `+/-30 deg` clamp bounds error on the 19 Tobler-rejected spike tracks (`+88.6%` vs `+595%--1418%` for total-ascent rules). However, the steep alpine stress-test ([alpine_method_stress.md](alpine_method_stress.md)) shows it severely under-penalizes steep climbs (`89 min` for 4 km +1000 m vs `230 min` DIN; `18.0%` LOO MedAE / `73.3%` MaxAE against a DIN hiker across 2%--40% slopes). Do not promote until tested on real steep alpine recordings (`owner_heldout`).
 - **`campbell_2019_50` --- No-go as a hiking preset:** As published it predicts 40%--47% too fast (Strava 50th percentile includes trail runners), even though its scaled shape (`4.6%--4.8%` LOO MedAE) matches the other methods on rolling terrain.
 - **Elevation-spike finding:** All 19 recorded tracks rejected by ALPHA 0.6.0's `>100%` Tobler bin guard carried `ELEVATION_SPIKE_DETECTED` (median max-bin slope `731%`), confirming that DEM elevation replacement or spike exclusion --- not formula clamping --- is the right safeguard.
@@ -34,7 +40,7 @@ Contains zero coordinates, track names, hike dates, or individual records.
 | `campbell_2019_10` | experimental | 131 | +1.6% [+0.1%, +3.8%] | -2.2% -- +9.5% | 1.062x | 6.9% | 169.5% |
 | `campbell_2019_50` | experimental | 131 | -45.5% [-46.8%, -44.3%] | -48.0% -- -41.9% | 0.571x | 7.4% | 171.7% |
 
-**Lowest validated error (within 1 percentage point):** `tobler`
+**Lowest validated error on the 112 tracks every method could estimate (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `campbell_2019_10`, `campbell_2019_50`
 
 ### Gradient-stratified as-published accuracy (median signed error / MAE)
 
@@ -69,7 +75,7 @@ ALPHA 0.6.0 refuses `tobler` on profiles containing 50 m bins steeper than 100%.
 | `campbell_2019_10` | experimental | 106 | +0.2% [-1.2%, +1.6%] | -3.7% -- +4.5% | 1.018x | 4.6% | 181.5% |
 | `campbell_2019_50` | experimental | 106 | -46.6% [-47.3%, -45.5%] | -48.6% -- -43.8% | 0.539x | 4.6% | 178.2% |
 
-**Lowest validated error (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`, `campbell_2019_10`, `campbell_2019_50`
+**Lowest validated error on the 106 tracks every method could estimate (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`, `campbell_2019_10`, `campbell_2019_50`
 
 ### Gradient-stratified as-published accuracy (median signed error / MAE)
 
@@ -90,7 +96,7 @@ ALPHA 0.6.0 refuses `tobler` on profiles containing 50 m bins steeper than 100%.
 | `campbell_2019_10` | experimental | 131 | +7.2% [+6.0%, +8.6%] | +2.2% -- +12.0% | 1.096x | 5.2% | 176.0% |
 | `campbell_2019_50` | experimental | 131 | -40.0% [-41.2%, -39.1%] | -43.2% -- -37.3% | 0.609x | 5.1% | 170.5% |
 
-**Lowest validated error (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`, `munter`, `campbell_2019_10`, `campbell_2019_50`
+**Lowest validated error (within 1 percentage point; ranked on each method's own tracks, `tobler` on 129 of 131 --- to be rerun with the DEM tile cache to rank on the 129 tracks every method could estimate):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`, `munter`, `campbell_2019_10`, `campbell_2019_50`
 
 ### Gradient-stratified as-published accuracy (median signed error / MAE)
 
@@ -125,7 +131,7 @@ ALPHA 0.6.0 refuses `tobler` on profiles containing 50 m bins steeper than 100%.
 | `campbell_2019_10` | experimental | 115 | +7.0% [+6.0%, +8.4%] | +1.8% -- +11.2% | 1.072x | 4.5% | 27.1% |
 | `campbell_2019_50` | experimental | 115 | -40.2% [-41.3%, -39.3%] | -43.3% -- -38.0% | 0.597x | 4.8% | 26.7% |
 
-**Lowest validated error (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`, `munter`, `campbell_2019_10`, `campbell_2019_50`
+**Lowest validated error on the 115 tracks every method could estimate (within 1 percentage point):** `din33466`, `naismith_langmuir`, `tobler`, `swiss`, `munter`, `campbell_2019_10`, `campbell_2019_50`
 
 ### Gradient-stratified as-published accuracy (median signed error / MAE)
 
