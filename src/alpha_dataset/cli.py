@@ -7,6 +7,11 @@ from pathlib import Path
 
 from alpha_dataset import __version__
 from alpha_dataset.alpha_api import alpha
+from alpha_dataset.alpine_stress import (
+    format_alpine_stress_markdown,
+    format_alpine_stress_text,
+    run_alpine_stress_test,
+)
 from alpha_dataset.benchmarks import (
     ELEVATION_SPIKE_WARNING,
     benchmark_methods,
@@ -463,6 +468,16 @@ def _cmd_experiment_methods(
     return 0
 
 
+def _cmd_alpine_stress(*, seed: int, noise_sd: float, report_out: Path | None) -> int:
+    report = run_alpine_stress_test(seed=seed, noise_sd=noise_sd)
+    print(format_alpine_stress_text(report))
+    if report_out is not None:
+        report_out.parent.mkdir(parents=True, exist_ok=True)
+        report_out.write_text(format_alpine_stress_markdown(report), encoding="utf-8")
+        print(f"\nReport written: {report_out}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="alpha-dataset",
@@ -725,6 +740,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Optional path to write an aggregate-only Markdown experiment report.",
     )
 
+    alpine_parser = sub.add_parser(
+        "alpine-stress",
+        help=(
+            "Run steep alpine synthetic stress-test for built-in + "
+            "experimental methods."
+        ),
+    )
+    alpine_parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Deterministic RNG seed (default: 42).",
+    )
+    alpine_parser.add_argument(
+        "--noise-sd",
+        type=float,
+        default=0.05,
+        help="Log-normal hike noise SD for cross-model LOO suite (default: 0.05).",
+    )
+    alpine_parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=None,
+        help="Optional path to write the Markdown stress-test report.",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "status":
         return _cmd_status()
@@ -785,6 +826,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             elevation=args.elevation,
             dem_cache_dir=args.dem_cache_dir,
             group_routes=args.group_routes,
+            report_out=args.report_out,
+        )
+    if args.command == "alpine-stress":
+        return _cmd_alpine_stress(
+            seed=args.seed,
+            noise_sd=args.noise_sd,
             report_out=args.report_out,
         )
     return 2
