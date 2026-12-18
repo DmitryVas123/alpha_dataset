@@ -1,7 +1,7 @@
 name: tests
 
 # Matches gpx_model's four CI checks (ruff check, ruff format, mypy, pytest).
-# Installs alpha-gpx v0.5.0 from DmitryVas123/gpx_model first.
+# Installs alpha-gpx 0.7.0 from PyPI (pyproject.toml).
 # Core tests never use the network and do not require the optional fit-check extra.
 
 on:

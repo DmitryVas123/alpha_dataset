@@ -9,9 +9,10 @@ description = "Public hike dataset benchmarks and method evaluations for ALPHA (
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    # Pinned to ALPHA v0.6.0 (ADR-045) via git tag so this repo installs
-    # standalone on any machine without a sibling checkout.
-    "alpha-gpx @ git+https://github.com/DmitryVas123/alpha_gpx.git@v0.6.0",
+    # ALPHA 0.7.0 from PyPI, pinned exactly so a benchmark names the version
+    # it measured (ADR-045). The core install: alpha.library only, without
+    # ALPHA's [app] extra (its ADR-051).
+    "alpha-gpx==0.7.0",
     "numpy>=2.0",
     # Imported directly by dem.py (COP30 sampling); not only through ALPHA.
     "rasterio>=1.3",

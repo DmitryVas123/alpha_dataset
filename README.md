@@ -1,7 +1,7 @@
 # ALPHA Dataset --- Public Hike Benchmarks
 
 Benchmark and evaluation repository for [ALPHA](https://github.com/DmitryVas123/alpha_gpx)
-(`alpha-gpx v0.6.0`, pinned via git tag).
+(`alpha-gpx` 0.7.0 from PyPI, pinned exactly).
 
 ALPHA's speeds, thresholds, and duration methods are calibrated and tested on a small
 set of personal activities and synthetic hikes. This separate repository evaluates
@@ -35,7 +35,7 @@ ADR-017), and repeat-route detection (ADR-032, ADR-040) on verified hike collect
 
 ## Quick start
 
-Requires Python 3.12+ (pins `alpha-gpx` to `v0.6.0` from GitHub automatically).
+Requires Python 3.12+ (installs `alpha-gpx==0.7.0` from PyPI automatically).
 
 ```bash
 python3 -m venv .venv
