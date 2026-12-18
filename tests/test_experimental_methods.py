@@ -150,7 +150,7 @@ def test_experimental_evaluator_matches_alpha_compare_methods_exactly() -> None:
 
 
 def test_tobler_rejected_tracks_still_evaluated_for_other_methods() -> None:
-    # Build a synthetic track with a >100% slope bin so Tobler rejects it in 0.6.0
+    # A synthetic track with a >100% slope bin, which Tobler rejects (ALPHA >= 0.6.0)
     start = datetime(2026, 6, 1, 8, 0, 0, tzinfo=UTC)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',

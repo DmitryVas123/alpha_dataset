@@ -655,7 +655,8 @@ def _markdown_tobler_rejected(rej: ToblerRejectedSummary) -> list[str]:
         f"### Tobler-rejected tracks (`>100%` slope bins, "
         f"{rej.rejected_count} of {rej.total_count} {rej.elevation_source} tracks)",
         "",
-        f"ALPHA 0.6.0 refuses `tobler` on profiles containing 50 m bins steeper "
+        f"ALPHA {alpha.__version__} refuses `tobler` on profiles containing 50 m "
+        f"bins steeper "
         f"than 100%. Of these {rej.rejected_count} tracks, "
         f"{rej.spike_flagged_count} also carried `ELEVATION_SPIKE_DETECTED` "
         f"(median max-bin slope `{rej.max_bin_slope_median_pct:.0f}%`, "
